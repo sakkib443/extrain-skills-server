@@ -103,8 +103,8 @@ const getStudentClasses = async (batchIds: string[], dateFrom?: string, dateTo?:
   }
 
   return ClassSchedule.find(filter)
-    .populate('batchId', 'id courseName courseId')
-    .populate('courseId', 'title image')
+    .populate('batchId', 'id name courseName courseId classDays classTime startDate endDate status')
+    .populate('courseId', 'title image type')
     .populate('mentorId', 'firstName lastName')
     .sort({ date: 1, startTime: 1 });
 };
