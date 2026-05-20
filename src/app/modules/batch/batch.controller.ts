@@ -11,7 +11,9 @@ export const createBatchController = async (req: Request, res: Response) => {
             data: result,
         });
     } catch (error: any) {
-        res.status(500).json({ success: false, message: error.message });
+        const msg = error?.message || 'Error creating batch';
+        const isValidation = /required|already exists|empty/i.test(msg);
+        res.status(isValidation ? 400 : 500).json({ success: false, message: msg });
     }
 };
 
@@ -69,7 +71,9 @@ export const updateBatchController = async (req: Request, res: Response) => {
             data: batch,
         });
     } catch (error: any) {
-        res.status(500).json({ success: false, message: error.message });
+        const msg = error?.message || 'Error updating batch';
+        const isValidation = /required|already exists|empty/i.test(msg);
+        res.status(isValidation ? 400 : 500).json({ success: false, message: msg });
     }
 };
 

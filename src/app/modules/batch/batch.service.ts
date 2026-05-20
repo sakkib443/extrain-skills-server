@@ -2,39 +2,17 @@ import { Batch } from './batch.model';
 import { IBatch } from './batch.interface';
 import { Mentor } from '../mentor/mentor.model';
 
-/**
- * Generate a batch ID based on course name
- * Format: COURSE-XX (e.g., WEB-01, PYT-02)
- */
-async function generateBatchId(courseName: string): Promise<string> {
-    const courseCode = courseName
-        .split(' ')
-        .map(word => word.substring(0, 3))
-        .join('')
-        .toUpperCase()
-        .slice(0, 6);
-
-    const existingBatches = await Batch.find({
-        id: { $regex: new RegExp(`^${courseCode}-`, 'i') },
-        isDeleted: false,
-    }).lean();
-
-    let maxNum = 0;
-    for (const batch of existingBatches) {
-        const match = batch.id.match(/-(\d+)$/);
-        if (match) {
-            const num = parseInt(match[1], 10);
-            if (num > maxNum) maxNum = num;
-        }
+// Create a new batch — batch id MUST be provided manually by admin
+const createBatch = async (payload: Partial<IBatch>): Promise<IBatch> => {
+    const id = (payload.id || '').trim();
+    if (!id) {
+        throw new Error('Batch ID is required. Please enter a batch ID manually.');
     }
 
-    const nextNum = maxNum + 1;
-    return `${courseCode}-${String(nextNum).padStart(2, '0')}`;
-}
-
-// Create a new batch
-const createBatch = async (payload: Partial<IBatch>): Promise<IBatch> => {
-    const id = await generateBatchId(payload.courseName || 'BATCH');
+    const existing = await Batch.findOne({ id, isDeleted: false }).lean();
+    if (existing) {
+        throw new Error(`Batch ID "${id}" already exists. Please choose a different ID.`);
+    }
 
     const now = new Date();
     const startDate = new Date(payload.startDate || now);
@@ -50,7 +28,7 @@ const createBatch = async (payload: Partial<IBatch>): Promise<IBatch> => {
     const batchData = {
         ...payload,
         id,
-        name: payload.name || `${payload.courseName} - Batch ${id.split('-').pop()}`,
+        name: payload.name || `${payload.courseName} - ${id}`,
         status,
         isDeleted: false,
     };
@@ -84,8 +62,22 @@ const getBatchesByCourse = async (courseId: string): Promise<IBatch[]> => {
     return batches;
 };
 
-// Update batch
+// Update batch — allow editing id manually too, with uniqueness check
 const updateBatch = async (id: string, payload: Partial<IBatch>): Promise<IBatch | null> => {
+    if (payload.id !== undefined) {
+        const newId = (payload.id || '').trim();
+        if (!newId) {
+            throw new Error('Batch ID cannot be empty.');
+        }
+        if (newId !== id) {
+            const clash = await Batch.findOne({ id: newId, isDeleted: false }).lean();
+            if (clash) {
+                throw new Error(`Batch ID "${newId}" already exists.`);
+            }
+        }
+        payload.id = newId;
+    }
+
     const batch = await Batch.findOneAndUpdate(
         { id, isDeleted: false },
         payload,

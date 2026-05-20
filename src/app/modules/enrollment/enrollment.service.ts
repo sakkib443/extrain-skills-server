@@ -144,8 +144,16 @@ const verifyPayment = async (transactionOrId: string, verifiedTrxId: string) => 
 // ─── Get Student Enrollments ────────────────────────────────
 const getStudentEnrollments = async (studentId: string) => {
   const enrollments = await Enrollment.find({ studentId, isDeleted: false })
-    .populate('courseId', 'title image slug fee type durationMonth lectures')
-    .populate('batchId', 'name')
+    .populate({
+      path: 'courseId',
+      select: 'title image slug fee type durationMonth lectures totalExam totalProject technology courseStart courseOverview rating totalStudentsEnroll mentor',
+      populate: { path: 'mentor', select: 'name image designation subject' },
+    })
+    .populate({
+      path: 'batchId',
+      select: 'id name classDays classTime startDate endDate status maxStudents mentorId',
+      populate: { path: 'mentorId', select: 'name image designation subject' },
+    })
     .sort({ createdAt: -1 });
   return enrollments;
 };
