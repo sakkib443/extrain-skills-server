@@ -13,7 +13,13 @@ export interface IClassSchedule {
   meetingLink?: string;  // Zoom/Meet/Teams link
   meetingPlatform?: 'zoom' | 'meet' | 'teams' | 'other';
   venue?: string;        // For offline classes
-  recordingUrl?: string; // After class - mentor uploads
+  /** @deprecated Use `recordings[]` instead. Kept for backward compatibility. */
+  recordingUrl?: string;
+  recordings: {
+    title: string;
+    url: string;
+    addedAt?: Date;
+  }[];
   materials: {
     title: string;
     fileUrl: string;
@@ -40,7 +46,15 @@ const classScheduleSchema = new Schema<IClassSchedule>(
     meetingLink: { type: String },
     meetingPlatform: { type: String, enum: ['zoom', 'meet', 'teams', 'other'] },
     venue: { type: String },
-    recordingUrl: { type: String },
+    recordingUrl: { type: String }, // legacy single-URL field (kept for back-compat)
+    recordings: {
+      type: [{
+        title: { type: String, required: true },
+        url: { type: String, required: true },
+        addedAt: { type: Date, default: Date.now },
+      }],
+      default: [],
+    },
     materials: [{
       title: { type: String, required: true },
       fileUrl: { type: String, required: true },

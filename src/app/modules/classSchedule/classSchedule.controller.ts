@@ -78,6 +78,32 @@ const uploadRecording = async (req: Request, res: Response) => {
   }
 };
 
+// Add a recording (multi-recording support)
+const addRecording = async (req: Request, res: Response) => {
+  try {
+    const { title, url } = req.body;
+    if (!url) return res.status(400).json({ success: false, message: 'Recording URL required' });
+    const result = await ClassScheduleService.addRecording(req.params.id, {
+      title: title || 'Recording',
+      url,
+    });
+    res.status(200).json({ success: true, data: result });
+  } catch (error: any) {
+    res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+// Remove a recording by index
+const removeRecording = async (req: Request, res: Response) => {
+  try {
+    const { index } = req.params;
+    const result = await ClassScheduleService.removeRecording(req.params.id, Number(index));
+    res.status(200).json({ success: true, data: result });
+  } catch (error: any) {
+    res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 // Add material to class
 const addMaterial = async (req: Request, res: Response) => {
   try {
@@ -204,7 +230,7 @@ const uploadMaterial = async (req: Request, res: Response) => {
 
 export const ClassScheduleController = {
   create, getAll, getOne, update, remove,
-  myClasses, uploadRecording, addMaterial, removeMaterial,
+  myClasses, uploadRecording, addRecording, removeRecording, addMaterial, removeMaterial,
   studentSchedule, todayClasses, stats,
   sendToStudents, getByBatch, uploadMaterial,
 };

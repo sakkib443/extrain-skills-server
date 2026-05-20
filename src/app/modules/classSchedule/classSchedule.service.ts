@@ -109,13 +109,33 @@ const getStudentClasses = async (batchIds: string[], dateFrom?: string, dateTo?:
     .sort({ date: 1, startTime: 1 });
 };
 
-// ─── Upload Recording ───────────────────────────────────────
+// ─── Upload Recording (legacy single URL — appends to recordings[]) ──
 const uploadRecording = async (classId: string, recordingUrl: string) => {
   return ClassSchedule.findByIdAndUpdate(
     classId,
-    { recordingUrl, status: 'completed' },
+    {
+      $push: { recordings: { title: 'Recording', url: recordingUrl, addedAt: new Date() } },
+      $set: { recordingUrl, status: 'completed' },
+    },
     { new: true }
   );
+};
+
+// ─── Add Recording ──────────────────────────────────────────
+const addRecording = async (classId: string, recording: { title: string; url: string }) => {
+  return ClassSchedule.findByIdAndUpdate(
+    classId,
+    { $push: { recordings: { ...recording, addedAt: new Date() } } },
+    { new: true }
+  );
+};
+
+// ─── Remove Recording ───────────────────────────────────────
+const removeRecording = async (classId: string, recordingIndex: number) => {
+  const cls = await ClassSchedule.findById(classId);
+  if (!cls) throw new Error('Class not found');
+  cls.recordings.splice(recordingIndex, 1);
+  return cls.save();
 };
 
 // ─── Add Material ───────────────────────────────────────────
@@ -254,6 +274,8 @@ export const ClassScheduleService = {
   getMentorClasses,
   getStudentClasses,
   uploadRecording,
+  addRecording,
+  removeRecording,
   addMaterial,
   removeMaterial,
   getTodayClasses,
