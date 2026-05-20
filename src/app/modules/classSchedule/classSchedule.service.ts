@@ -87,14 +87,14 @@ const getMentorClasses = async (mentorId: string, dateFrom?: string, dateTo?: st
 };
 
 // ─── Get Student's Classes (by batch) ───────────────────────
-// IMPORTANT: Only return classes that have been explicitly sent/published to students.
-// This ensures batch isolation — students only see materials for THEIR batch
-// and only AFTER the mentor clicks "Send to Students".
+// Students see every non-deleted class folder for batches they are enrolled in.
+// The "Send to Students" action remains a separate notification trigger;
+// it does NOT gate visibility (a class folder is visible the moment the
+// mentor creates it).
 const getStudentClasses = async (batchIds: string[], dateFrom?: string, dateTo?: string) => {
   const filter: any = {
     batchId: { $in: batchIds },
     isDeleted: false,
-    sentToStudents: true,  // ← Only show classes that mentor has published
   };
   if (dateFrom || dateTo) {
     filter.date = {};
