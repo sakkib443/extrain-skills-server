@@ -146,8 +146,11 @@ const getStudentEnrollments = async (studentId: string) => {
   const enrollments = await Enrollment.find({ studentId, isDeleted: false })
     .populate({
       path: 'courseId',
-      select: 'title image slug fee type durationMonth lectures totalExam totalProject technology courseStart courseOverview rating totalStudentsEnroll mentor',
-      populate: { path: 'mentor', select: 'name image designation subject' },
+      select: 'title image slug fee type durationMonth lectures totalExam totalProject technology courseStart courseOverview details curriculum softwareYoullLearn jobPositions rating totalStudentsEnroll mentor',
+      populate: {
+        path: 'mentor',
+        select: 'name image designation subject specialized_area education_qualification work_experience training_experience details lifeJourney',
+      },
     })
     .populate({
       path: 'batchId',
