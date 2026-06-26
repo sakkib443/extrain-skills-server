@@ -62,12 +62,13 @@ const globalLimiter = rateLimit({
 });
 app.use('/api', globalLimiter);
 
-// ✅ Security: Auth Rate Limiting (stricter — 10 req per 15min)
+// ✅ Security: Auth Rate Limiting (stricter — failed attempts per 15min)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 50, // dev-friendly; reduce to ~10 in production
   standardHeaders: true,
   legacyHeaders: false,
+  skipSuccessfulRequests: true, // only count failed logins toward the limit
   message: { success: false, message: 'Too many login attempts. Please try again after 15 minutes.' },
 });
 app.use('/api/auth/login', authLimiter);

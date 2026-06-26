@@ -1,4 +1,9 @@
 export interface ISiteSettings {
+    // Brand / Identity
+    brandName: string;
+    brandNameBn: string;
+    websiteUrl: string;
+
     // Hero Section - English
     heroBadge: string;
     heroHeading1: string;
