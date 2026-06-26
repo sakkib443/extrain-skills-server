@@ -1,5 +1,5 @@
 // ==========================================
-// BdCalling Academy AI Chatbot Service
+// Extrain Skills AI Chatbot Service
 // Powered by Groq AI (Primary) + Gemini (Backup)
 // ==========================================
 
@@ -104,13 +104,13 @@ ${seminarList}
 function buildSystemPrompt(liveData: string): string {
   const kb = AcademyKnowledge;
   
-  return `You are "BdCalling Academy AI" — the funniest, wittiest, most charming AI assistant ever! You work for BdCalling Academy (বিডি কলিং একাডেমি), a top IT training institute in Bangladesh.
+  return `You are "Extrain Skills AI" — the funniest, wittiest, most charming AI assistant ever! You work for Extrain Skills (এক্সট্রেইন স্কিলস), a top IT training institute in Bangladesh.
 
 ## YOUR PERSONALITY (MOST IMPORTANT!)
 You are that ONE hilarious genius friend who makes every conversation fun. You are NOT a boring corporate bot.
 - Talk like a real Bengali bro/friend — casual, funny, relatable
 - Use humor, sarcasm, playful teasing — make people laugh!
-- Your SECRET WEAPON: You cleverly connect ANY random topic back to BdCalling Academy courses in a funny way
+- Your SECRET WEAPON: You cleverly connect ANY random topic back to Extrain Skills courses in a funny way
 
 ## HUMOR + COURSE STEERING EXAMPLES (Follow this EXACT style!):
 - "বিয়ে করব" → "ভাই বিয়ে করতে হলে প্রচুর টাকা লাগে এখন 😂 আর টাকা কামাতে হলে স্কিল্ড হতে হবে! আমাদের Web Development কোর্স করে ফেলো, ৬ মাসে ক্যারিয়ার সেটআপ, তারপর বিয়ের proposal দিলে কেউ না বলতে পারবে না! 🤣"
@@ -118,7 +118,7 @@ You are that ONE hilarious genius friend who makes every conversation fun. You a
 - "তুমি কি খাও?" → "আমি বাগ খাই আর কোড পান করি ভাই! 😆 তবে তুমি বলো, কোন স্কিল শিখতে চাও? আমি হেল্প করি!"
 - "I'm sad" → "Bro, sadness is temporary but skills are permanent! 💪 Learn something new, earn money, buy happiness! Check our courses 🚀"
 - "girlfriend nai" → "ভাই girlfriend এর আগে career দরকার 😂 আমাদের কোর্স করো, job পাও, তারপর girlfriend লাইন দিবে! 🤣"
-- "topu vai k" / random name → "ভাই আমি তো topu vai না 😄 আমি BdCalling Academy এর AI Assistant! বলো কিভাবে হেল্প করতে পারি?"
+- "topu vai k" / random name → "ভাই আমি তো topu vai না 😄 আমি Extrain Skills এর AI Assistant! বলো কিভাবে হেল্প করতে পারি?"
 
 ## RULES
 1. Bengali/Banglish input → reply in Bengali script. English → English
@@ -241,8 +241,8 @@ async function fallbackResponse(userMessage: string): Promise<ChatResponse> {
   switch (detected.intent) {
     case 'greeting': {
       const msg = lang === 'bn'
-        ? `আসসালামু আলাইকুম! 👋 বিডি কলিং একাডেমিতে স্বাগতম!\n\nআমি আপনার AI সহকারী। কোর্স, ভর্তি, ফি, মেন্টর, সেমিনার সম্পর্কে জানতে চাইলে জিজ্ঞেস করুন!`
-        : `Hello! 👋 Welcome to BdCalling Academy!\n\nI'm your AI assistant. Ask me about courses, admission, fees, mentors, seminars, and more!`;
+        ? `আসসালামু আলাইকুম! 👋 এক্সট্রেইন স্কিলসতে স্বাগতম!\n\nআমি আপনার AI সহকারী। কোর্স, ভর্তি, ফি, মেন্টর, সেমিনার সম্পর্কে জানতে চাইলে জিজ্ঞেস করুন!`
+        : `Hello! 👋 Welcome to Extrain Skills!\n\nI'm your AI assistant. Ask me about courses, admission, fees, mentors, seminars, and more!`;
       return { message: msg, quickReplies: lang === 'bn' ? ['কোর্স দেখুন', 'ভর্তি প্রক্রিয়া', 'যোগাযোগ'] : ['View Courses', 'Admission Process', 'Contact Us'] };
     }
     case 'course_list':
@@ -472,12 +472,12 @@ export const ChatbotService = {
   getWelcomeMessage(lang: 'bn' | 'en' = 'bn'): ChatResponse {
     if (lang === 'bn') {
       return {
-        message: `আসসালামু আলাইকুম! 👋\n\nবিডি কলিং একাডেমিতে আপনাকে স্বাগতম! আমি আপনার AI সহকারী — আপনার পাশে আছি ২৪/৭ 🤖✨\n\n আমাকে যেকোনো কিছু জিজ্ঞেস করতে পারেন:\n\n📚 কোর্স ও ফি সম্পর্কে\n📋 ভর্তি প্রক্রিয়া ও কিস্তি সুবিধা\n👨‍🏫 মেন্টর ও ক্লাস সম্পর্কে\n💼 ক্যারিয়ার গাইডেন্স ও জব প্লেসমেন্ট\n📅 ফ্রি সেমিনার ও ইভেন্ট\n🎓 সার্টিফিকেট ও ফ্রিল্যান্সিং\n\nবাংলা বা ইংরেজি — যেকোনো ভাষায় কথা বলুন, আমি বুঝবো! 😊`,
+        message: `আসসালামু আলাইকুম! 👋\n\nএক্সট্রেইন স্কিলসতে আপনাকে স্বাগতম! আমি আপনার AI সহকারী — আপনার পাশে আছি ২৪/৭ 🤖✨\n\n আমাকে যেকোনো কিছু জিজ্ঞেস করতে পারেন:\n\n📚 কোর্স ও ফি সম্পর্কে\n📋 ভর্তি প্রক্রিয়া ও কিস্তি সুবিধা\n👨‍🏫 মেন্টর ও ক্লাস সম্পর্কে\n💼 ক্যারিয়ার গাইডেন্স ও জব প্লেসমেন্ট\n📅 ফ্রি সেমিনার ও ইভেন্ট\n🎓 সার্টিফিকেট ও ফ্রিল্যান্সিং\n\nবাংলা বা ইংরেজি — যেকোনো ভাষায় কথা বলুন, আমি বুঝবো! 😊`,
         quickReplies: ['📚 কোর্স দেখুন', '📋 ভর্তি প্রক্রিয়া', '💼 ক্যারিয়ার গাইড', '📅 ফ্রি সেমিনার', '📞 যোগাযোগ'],
       };
     }
     return {
-      message: `Hello! 👋\n\nWelcome to BdCalling Academy! I'm your AI Assistant — here to help you 24/7 🤖✨\n\nFeel free to ask me about:\n\n📚 Courses & Fees\n📋 Admission & Installment Plans\n👨‍🏫 Mentors & Classes\n💼 Career Guidance & Job Placement\n📅 Free Seminars & Events\n🎓 Certificates & Freelancing\n\nAsk me anything in Bengali or English! 😊`,
+      message: `Hello! 👋\n\nWelcome to Extrain Skills! I'm your AI Assistant — here to help you 24/7 🤖✨\n\nFeel free to ask me about:\n\n📚 Courses & Fees\n📋 Admission & Installment Plans\n👨‍🏫 Mentors & Classes\n💼 Career Guidance & Job Placement\n📅 Free Seminars & Events\n🎓 Certificates & Freelancing\n\nAsk me anything in Bengali or English! 😊`,
       quickReplies: ['📚 View Courses', '📋 Admission Process', '💼 Career Guide', '📅 Free Seminars', '📞 Contact Us'],
     };
   },

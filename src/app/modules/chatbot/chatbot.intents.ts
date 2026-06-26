@@ -1,5 +1,5 @@
 // ==========================================
-// BdCalling Academy Chatbot Intent Detection
+// Extrain Skills Chatbot Intent Detection
 // Keyword-based pattern matching (BN + EN)
 // ==========================================
 
@@ -129,7 +129,7 @@ const intentPatterns: IntentPattern[] = [
     intent: 'about',
     keywords: {
       en: ['about', 'about you', 'about academy', 'who are you', 'what is', 'tell me about academy', 'bdcalling', 'introduce', 'company'],
-      bn: ['একাডেমি সম্পর্কে', 'তোমরা কে', 'আপনারা কারা', 'বিডি কলিং', 'পরিচয়', 'একাডেমি কি', 'প্রতিষ্ঠান'],
+      bn: ['একাডেমি সম্পর্কে', 'তোমরা কে', 'আপনারা কারা', 'এক্সট্রেইন স্কিলস', 'পরিচয়', 'একাডেমি কি', 'প্রতিষ্ঠান'],
     },
     priority: 3,
   },

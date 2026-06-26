@@ -42,14 +42,14 @@ export default {
   // Email
   email: {
     sendgrid_api_key: process.env.SENDGRID_API_KEY,
-    from_email: process.env.FROM_EMAIL || 'noreply@bdcallingacademy.com',
-    from_name: process.env.FROM_NAME || 'BdCalling Academy',
+    from_email: process.env.FROM_EMAIL || 'noreply@extrainweb.com',
+    from_name: process.env.FROM_NAME || 'Extrain Skills',
   },
 
   // SMS
   sms: {
     api_key: process.env.BULKSMS_API_KEY,
-    sender_id: process.env.BULKSMS_SENDER_ID || 'BdCalling',
+    sender_id: process.env.BULKSMS_SENDER_ID || 'Extrain',
   },
 
   // Client

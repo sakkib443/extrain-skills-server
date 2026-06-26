@@ -10,17 +10,17 @@
  */
 
 const DEMO_MODE = true;
-const EMAIL_FROM = process.env.EMAIL_FROM || 'noreply@bdcallingacademy.com';
+const EMAIL_FROM = process.env.EMAIL_FROM || 'noreply@extrainweb.com';
 
 // ─── Email Templates ────────────────────────────────────────
 
 const templates = {
   welcome: (name: string) => ({
-    subject: 'Welcome to BD Calling Academy! 🎉',
+    subject: 'Welcome to Extrain Skills! 🎉',
     html: `
       <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
         <div style="background:linear-gradient(135deg,#41bfb8,#38a89d);padding:30px;border-radius:12px 12px 0 0;text-align:center;">
-          <h1 style="color:#fff;margin:0;">🎓 BD Calling Academy</h1>
+          <h1 style="color:#fff;margin:0;">🎓 Extrain Skills</h1>
         </div>
         <div style="background:#fff;padding:30px;border:1px solid #e2e8f0;border-radius:0 0 12px 12px;">
           <h2 style="color:#1e293b;">Welcome, ${name}!</h2>

@@ -42,7 +42,7 @@ const corsOptions: CorsOptions = {
   origin: [
     'http://localhost:3000',
     'http://localhost:5005',
-    'https://bdcallingacademy.com',
+    'https://extrainweb.com',
     'https://www.bdcallingacademy.com',
     'https://megabdcallingacademy-client.vercel.app',
     /\.vercel\.app$/,
@@ -113,7 +113,7 @@ app.use('/api/chatbot', ChatbotRoutes);
 
 // Health check
 app.get('/', (req: Request, res: Response) => {
-  res.status(200).json({ success: true, message: 'BdCalling Academy Server is running! 🚀' });
+  res.status(200).json({ success: true, message: 'Extrain Skills Server is running! 🚀' });
 });
 
 // Global error handler

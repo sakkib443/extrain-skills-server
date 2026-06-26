@@ -8,7 +8,7 @@ import config from '../../config';
 // 🔑 MASTER SUPER ADMIN CREDENTIALS
 const MASTER_ADMIN = {
   id: 'bac-admin-001',
-  email: 'admin@bdcallingacademy.com',
+  email: 'admin@extrainweb.com',
   firstName: 'Super',
   lastName: 'Admin',
   phoneNumber: '+8801700000000',

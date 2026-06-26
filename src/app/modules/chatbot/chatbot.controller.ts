@@ -1,5 +1,5 @@
 // ==========================================
-// BdCalling Academy Chatbot Controller
+// Extrain Skills Chatbot Controller
 // Handles messages + persistent history
 // ==========================================
 

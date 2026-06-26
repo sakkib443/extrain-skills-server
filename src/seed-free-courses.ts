@@ -469,7 +469,7 @@ async function seed() {
       subject: 'Full-Stack Development',
       specialized_area: ['JavaScript', 'React', 'Node.js', 'Python'],
       education_qualification: ['BSc in CSE', 'MSc in Software Engineering'],
-      work_experience: ['5+ years at BdCalling IT', '3 years at Tech Corp'],
+      work_experience: ['5+ years at Extrain IT', '3 years at Tech Corp'],
       training_experience: { years: '8', students: '5000' },
       image: 'https://randomuser.me/api/portraits/men/32.jpg',
       details: 'Experienced developer with 10+ years in web development. Expert in JavaScript, React, Node.js, and Python.',

@@ -1,32 +1,32 @@
 // ==========================================
-// BdCalling Academy Chatbot Knowledge Base
+// Extrain Skills Chatbot Knowledge Base
 // Complete academy information for AI responses
 // ==========================================
 
 export const AcademyKnowledge = {
   // ─── Academy Basic Info ────────────────────────
-  name: 'BdCalling Academy',
-  nameBn: 'বিডি কলিং একাডেমি',
+  name: 'Extrain Skills',
+  nameBn: 'এক্সট্রেইন স্কিলস',
   tagline: 'A Leading Platform for Skills Development',
   taglineBn: 'দক্ষতা উন্নয়নের একটি নেতৃস্থানীয় প্ল্যাটফর্ম',
-  website: 'https://bdcallingacademy.com',
+  website: 'https://extrainweb.com',
   
   // ─── Contact Information ───────────────────────
   contact: {
-    phone: '+8801335202802',
-    email: 'info@bdcallingacademy.com',
-    address: 'Daisy Garden, House 14, Block A, Banasree, Dhaka-1219',
+    phone: '+8801711946614',
+    email: 'info.exrainweb@gmail.com',
+    address: 'House 25, Road 11, DIT Project, Marul Badda, Badda, Dhaka',
     addressBn: 'ডেইজি গার্ডেন, বাড়ি ১৪, ব্লক এ, বনশ্রী, ঢাকা-১২১৯',
     officeHours: 'Friday - Thursday: 9:00 AM - 9:00 PM',
     officeHoursBn: 'শুক্রবার - বৃহস্পতিবার: সকাল ৯:০০ - রাত ৯:০০',
-    whatsapp: '8801335202802',
+    whatsapp: '8801711946614',
     tradeLicense: 'TRAD/DNCC/032933/2023',
   },
 
   // ─── About Academy ────────────────────────────
   about: {
-    en: `BdCalling Academy is a leading IT training institute in Bangladesh. We provide skill-based training programs customized to meet the evolving needs of today's job market. Our courses cover web development, software development, networking, cybersecurity, database management, multimedia, programming, marketing, and design. We believe in practical learning, industry-relevant training, and a supportive community. Our mission is to bridge the skills gap, foster innovation, and create opportunities for the next generation of digital pioneers.`,
-    bn: `বিডি কলিং একাডেমি বাংলাদেশের একটি নেতৃস্থানীয় আইটি প্রশিক্ষণ প্রতিষ্ঠান। আমরা আজকের চাকরির বাজারের ক্রমবর্ধমান চাহিদা মেটাতে কাস্টমাইজড দক্ষতা-ভিত্তিক প্রশিক্ষণ প্রদান করি। আমাদের কোর্সগুলো ওয়েব ডেভেলপমেন্ট, সফটওয়্যার ডেভেলপমেন্ট, নেটওয়ার্কিং, সাইবার সিকিউরিটি, ডাটাবেস ম্যানেজমেন্ট, মাল্টিমিডিয়া, প্রোগ্রামিং, মার্কেটিং এবং ডিজাইন কভার করে।`,
+    en: `Extrain Skills is a leading IT training institute in Bangladesh. We provide skill-based training programs customized to meet the evolving needs of today's job market. Our courses cover web development, software development, networking, cybersecurity, database management, multimedia, programming, marketing, and design. We believe in practical learning, industry-relevant training, and a supportive community. Our mission is to bridge the skills gap, foster innovation, and create opportunities for the next generation of digital pioneers.`,
+    bn: `এক্সট্রেইন স্কিলস বাংলাদেশের একটি নেতৃস্থানীয় আইটি প্রশিক্ষণ প্রতিষ্ঠান। আমরা আজকের চাকরির বাজারের ক্রমবর্ধমান চাহিদা মেটাতে কাস্টমাইজড দক্ষতা-ভিত্তিক প্রশিক্ষণ প্রদান করি। আমাদের কোর্সগুলো ওয়েব ডেভেলপমেন্ট, সফটওয়্যার ডেভেলপমেন্ট, নেটওয়ার্কিং, সাইবার সিকিউরিটি, ডাটাবেস ম্যানেজমেন্ট, মাল্টিমিডিয়া, প্রোগ্রামিং, মার্কেটিং এবং ডিজাইন কভার করে।`,
   },
 
   // ─── Mission & Vision ─────────────────────────
@@ -54,7 +54,7 @@ export const AcademyKnowledge = {
 
   // ─── Admission Process ────────────────────────
   admission: {
-    en: `To enroll in a course at BdCalling Academy:
+    en: `To enroll in a course at Extrain Skills:
 1. Visit our website and browse courses at /courses
 2. Select your desired course and click "Enroll Now"
 3. Create an account or login
@@ -63,8 +63,8 @@ export const AcademyKnowledge = {
 6. Get access to your dashboard immediately
 7. Start learning!
 
-You can also visit our office or call +8801335202802 for assistance.`,
-    bn: `বিডি কলিং একাডেমিতে ভর্তি হতে:
+You can also visit our office or call +8801711946614 for assistance.`,
+    bn: `এক্সট্রেইন স্কিলসতে ভর্তি হতে:
 ১. আমাদের ওয়েবসাইটে /courses পেজে কোর্স ব্রাউজ করুন
 ২. আপনার পছন্দের কোর্স সিলেক্ট করে "Enroll Now" ক্লিক করুন
 ৩. অ্যাকাউন্ট তৈরি করুন বা লগইন করুন
@@ -114,7 +114,7 @@ Your certificate validates your skills and strengthens your professional credibi
 
   // ─── Job Placement ────────────────────────────
   jobPlacement: {
-    en: `BdCalling Academy offers comprehensive Job Placement Support:
+    en: `Extrain Skills offers comprehensive Job Placement Support:
 • 92% placement rate for our graduates
 • Dedicated placement support team
 • Soft Skills & CV Writing Class included
@@ -124,7 +124,7 @@ Your certificate validates your skills and strengthens your professional credibi
 • 100% lifetime career support
 
 We don't just teach — we prepare you for the future!`,
-    bn: `বিডি কলিং একাডেমি সম্পূর্ণ জব প্লেসমেন্ট সাপোর্ট দেয়:
+    bn: `এক্সট্রেইন স্কিলস সম্পূর্ণ জব প্লেসমেন্ট সাপোর্ট দেয়:
 • আমাদের গ্র্যাজুয়েটদের ৯২% প্লেসমেন্ট রেট
 • ডেডিকেটেড প্লেসমেন্ট সাপোর্ট টিম
 • সফট স্কিলস ও সিভি রাইটিং ক্লাস অন্তর্ভুক্ত
@@ -162,13 +162,13 @@ We don't just teach — we prepare you for the future!`,
 
   // ─── Freelancing ──────────────────────────────
   freelancing: {
-    en: `Yes! BdCalling Academy courses prepare you for both jobs and freelancing careers. Our training includes:
+    en: `Yes! Extrain Skills courses prepare you for both jobs and freelancing careers. Our training includes:
 • Real-world project portfolio building
 • Marketplace profile setup guidance (Fiverr, Upwork, etc.)
 • Client communication skills
 • Freelancing business strategy
 • Continue receiving guidance even after course completion`,
-    bn: `হ্যাঁ! বিডি কলিং একাডেমির কোর্সগুলো আপনাকে চাকরি এবং ফ্রিল্যান্সিং উভয়ের জন্য প্রস্তুত করে:
+    bn: `হ্যাঁ! এক্সট্রেইন স্কিলসের কোর্সগুলো আপনাকে চাকরি এবং ফ্রিল্যান্সিং উভয়ের জন্য প্রস্তুত করে:
 • রিয়েল-ওয়ার্ল্ড প্রজেক্ট পোর্টফোলিও তৈরি
 • মার্কেটপ্লেস প্রোফাইল সেটআপ গাইডেন্স (Fiverr, Upwork ইত্যাদি)
 • ক্লায়েন্ট কমিউনিকেশন স্কিলস
@@ -184,7 +184,7 @@ We don't just teach — we prepare you for the future!`,
 • Installment/EMI option available for all courses
 • Check our events page for upcoming free seminars
 
-Contact us at +8801335202802 or attend a free seminar for exclusive offers!`,
+Contact us at +8801711946614 or attend a free seminar for exclusive offers!`,
     bn: `আমরা নিয়মিত বিশেষ ছাড় এবং আর্লি বার্ড অফার দিই। বর্তমানে:
 • ফ্রি সেমিনারে অংশ নিলে কোর্সে বিশেষ ছাড়
 • গ্রুপ এনরোলমেন্ট ডিসকাউন্ট

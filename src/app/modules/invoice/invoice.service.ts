@@ -84,12 +84,12 @@ const generateInvoiceHTML = (data: InvoiceData): string => {
   </style>
 </head>
 <body>
-  <div class="watermark">BD CALLING ACADEMY</div>
+  <div class="watermark">EXTRAIN SKILLS</div>
   <div class="invoice">
     <!-- Header -->
     <div class="header">
       <div class="logo-section">
-        <h1>BD Calling <span>Academy</span></h1>
+        <h1>Extrain <span>Skills</span></h1>
         <p>Your Gateway to Tech Excellence</p>
       </div>
       <div class="invoice-meta">
@@ -115,9 +115,9 @@ const generateInvoiceHTML = (data: InvoiceData): string => {
       <div class="info-box">
         <h3>From</h3>
         <p>
-          <strong>BD Calling Academy</strong><br>
+          <strong>Extrain Skills</strong><br>
           Dhaka, Bangladesh<br>
-          info@bdcallingacademy.com
+          info.exrainweb@gmail.com
         </p>
       </div>
     </div>
@@ -189,8 +189,8 @@ const generateInvoiceHTML = (data: InvoiceData): string => {
     <!-- Footer -->
     <div class="footer">
       <p>
-        Thank you for choosing BD Calling Academy!<br>
-        For any queries, contact us at <a href="mailto:info@bdcallingacademy.com">info@bdcallingacademy.com</a><br>
+        Thank you for choosing Extrain Skills!<br>
+        For any queries, contact us at <a href="mailto:info.exrainweb@gmail.com">info.exrainweb@gmail.com</a><br>
         <small>This is a computer-generated invoice and does not require a signature.</small>
       </p>
     </div>

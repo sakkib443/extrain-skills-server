@@ -17,25 +17,25 @@ const SENDER_ID = process.env.BULKSMS_SENDER_ID || 'BDCalling';
 
 const templates = {
   welcome: (name: string) =>
-    `Welcome to BD Calling Academy, ${name}! Start your learning journey today. Visit: bdcallingacademy.com`,
+    `Welcome to Extrain Skills, ${name}! Start your learning journey today. Visit: extrainweb.com`,
 
   paymentConfirmed: (name: string, courseName: string, amount: number) =>
-    `Hi ${name}, your payment of ৳${amount} for "${courseName}" is confirmed. Happy learning! - BD Calling Academy`,
+    `Hi ${name}, your payment of ৳${amount} for "${courseName}" is confirmed. Happy learning! - Extrain Skills`,
 
   classReminder: (name: string, className: string, time: string) =>
-    `Hi ${name}, your class "${className}" starts at ${time}. Don't miss it! - BD Calling Academy`,
+    `Hi ${name}, your class "${className}" starts at ${time}. Don't miss it! - Extrain Skills`,
 
   certificateReady: (name: string, courseName: string) =>
-    `Congratulations ${name}! Your certificate for "${courseName}" is ready. Check your dashboard. - BD Calling Academy`,
+    `Congratulations ${name}! Your certificate for "${courseName}" is ready. Check your dashboard. - Extrain Skills`,
 
   installmentDue: (name: string, amount: number, dueDate: string) =>
-    `Hi ${name}, your installment of ৳${amount} is due on ${dueDate}. Pay now to avoid late fees. - BD Calling Academy`,
+    `Hi ${name}, your installment of ৳${amount} is due on ${dueDate}. Pay now to avoid late fees. - Extrain Skills`,
 
   examReminder: (name: string, examTitle: string, date: string) =>
-    `Hi ${name}, your exam "${examTitle}" is scheduled on ${date}. Prepare well! - BD Calling Academy`,
+    `Hi ${name}, your exam "${examTitle}" is scheduled on ${date}. Prepare well! - Extrain Skills`,
 
   otp: (otp: string) =>
-    `Your BD Calling Academy verification code is: ${otp}. Valid for 5 minutes. Do not share.`,
+    `Your Extrain Skills verification code is: ${otp}. Valid for 5 minutes. Do not share.`,
 };
 
 // ─── Send SMS ───────────────────────────────────────────────
