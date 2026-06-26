@@ -43,7 +43,7 @@ const corsOptions: CorsOptions = {
     'http://localhost:3000',
     'http://localhost:5005',
     'https://extrainweb.com',
-    'https://www.bdcallingacademy.com',
+    'https://www.extrainweb.com',
     'https://megabdcallingacademy-client.vercel.app',
     /\.vercel\.app$/,
   ],
