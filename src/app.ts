@@ -45,6 +45,9 @@ const corsOptions: CorsOptions = {
     'http://localhost:5005',
     'https://extrainweb.com',
     'https://www.extrainweb.com',
+    // The academy website itself: without it the browser blocks every API call from the site
+    'https://extrainskills.com',
+    'https://www.extrainskills.com',
     'https://megabdcallingacademy-client.vercel.app',
     /\.vercel\.app$/,
     // The deployed site's own address(es), comma separated, from the server settings
