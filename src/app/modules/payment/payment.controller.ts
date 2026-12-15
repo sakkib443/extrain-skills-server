@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { BkashService } from './bkash.service';
 import { SslcommerzService } from './sslcommerz.service';
 import { EnrollmentService } from '../enrollment/enrollment.service';
+import { getCoursePrice } from './coursePrice';
 
 // ═══════════════════════════════════════════════════════════════
 // bKash Payment
@@ -12,16 +13,17 @@ import { EnrollmentService } from '../enrollment/enrollment.service';
 const initiate = async (req: Request, res: Response) => {
   try {
     const user = (req as any).user;
-    const { courseId, amount } = req.body;
+    const { courseId } = req.body;
 
-    if (!courseId || !amount) {
-      return res.status(400).json({ success: false, message: 'courseId and amount are required' });
+    if (!courseId) {
+      return res.status(400).json({ success: false, message: 'courseId is required' });
     }
+    const amount = await getCoursePrice(courseId);
 
     const invoiceNumber = `INV-${Date.now()}-${Math.random().toString(36).substring(7)}`;
 
     const result = await BkashService.createPayment({
-      amount: Number(amount),
+      amount: amount,
       courseId,
       studentId: user._id,
       invoiceNumber,
@@ -33,7 +35,7 @@ const initiate = async (req: Request, res: Response) => {
         studentId: user._id,
         courseId,
         payment: {
-          amount: Number(amount),
+          amount: amount,
           method: 'bkash',
           transactionId: result.paymentID,
         },
@@ -70,7 +72,7 @@ const execute = async (req: Request, res: Response) => {
 
     if (result.statusCode === '0000' || result.transactionStatus === 'Completed') {
       const trxId = result.trxID || result.paymentID;
-      await EnrollmentService.verifyPayment(paymentID, trxId);
+      await EnrollmentService.verifyPayment(paymentID, trxId, result.isDemo ? undefined : Number(result.amount));
 
       return res.status(200).json({
         success: true,
@@ -114,7 +116,7 @@ const status = async (req: Request, res: Response) => {
 const demoComplete = async (req: Request, res: Response) => {
   try {
     const user = (req as any).user;
-    const { paymentID, courseId, amount } = req.body;
+    const { paymentID, courseId } = req.body;
 
     const trxId = `DEMO_TRX_${Date.now()}`;
 
@@ -125,7 +127,7 @@ const demoComplete = async (req: Request, res: Response) => {
         studentId: user._id,
         courseId,
         payment: {
-          amount: Number(amount || 0),
+          amount: await getCoursePrice(courseId),
           method: 'bkash',
           transactionId: trxId,
         },
@@ -153,16 +155,17 @@ const demoComplete = async (req: Request, res: Response) => {
 const sslInit = async (req: Request, res: Response) => {
   try {
     const user = (req as any).user;
-    const { courseId, amount, courseName } = req.body;
+    const { courseId, courseName } = req.body;
 
-    if (!courseId || !amount) {
-      return res.status(400).json({ success: false, message: 'courseId and amount are required' });
+    if (!courseId) {
+      return res.status(400).json({ success: false, message: 'courseId is required' });
     }
+    const amount = await getCoursePrice(courseId);
 
     const invoiceNumber = `SSL-${Date.now()}-${Math.random().toString(36).substring(7)}`;
 
     const result = await SslcommerzService.initSession({
-      amount: Number(amount),
+      amount: amount,
       courseId,
       courseName: courseName || 'Course',
       studentId: user._id,
@@ -178,7 +181,7 @@ const sslInit = async (req: Request, res: Response) => {
         studentId: user._id,
         courseId,
         payment: {
-          amount: Number(amount),
+          amount: amount,
           method: 'sslcommerz',
           transactionId: result.tran_id || invoiceNumber,
         },
@@ -210,7 +213,9 @@ const sslIPN = async (req: Request, res: Response) => {
     if (payStatus === 'VALID' && val_id) {
       const validation = await SslcommerzService.validateTransaction(val_id);
       if (validation.status === 'VALID') {
-        await EnrollmentService.verifyPayment(tran_id, val_id);
+        // Trust the gateway's own transaction id and amount, not the ones in the request
+        if (validation.isDemo) await EnrollmentService.verifyPayment(tran_id, val_id);
+        else await EnrollmentService.verifyPayment(validation.tran_id, val_id, Number(validation.amount));
       }
     }
 
@@ -229,7 +234,9 @@ const sslSuccess = async (req: Request, res: Response) => {
     if (val_id) {
       const validation = await SslcommerzService.validateTransaction(val_id);
       if (validation.status === 'VALID') {
-        await EnrollmentService.verifyPayment(tran_id, val_id);
+        // Trust the gateway's own transaction id and amount, not the ones in the request
+        if (validation.isDemo) await EnrollmentService.verifyPayment(tran_id, val_id);
+        else await EnrollmentService.verifyPayment(validation.tran_id, val_id, Number(validation.amount));
       }
     }
 
@@ -251,7 +258,7 @@ const sslSuccess = async (req: Request, res: Response) => {
 const sslDemoComplete = async (req: Request, res: Response) => {
   try {
     const user = (req as any).user;
-    const { tran_id, courseId, amount } = req.body;
+    const { tran_id, courseId } = req.body;
 
     const valId = `DEMO_VAL_${Date.now()}`;
 
@@ -262,7 +269,7 @@ const sslDemoComplete = async (req: Request, res: Response) => {
         studentId: user._id,
         courseId,
         payment: {
-          amount: Number(amount || 0),
+          amount: await getCoursePrice(courseId),
           method: 'sslcommerz',
           transactionId: valId,
         },
@@ -290,20 +297,21 @@ const sslDemoComplete = async (req: Request, res: Response) => {
 const submitManualPayment = async (req: Request, res: Response) => {
   try {
     const user = (req as any).user;
-    const { courseId, amount, bankName, transactionId, senderNumber, notes } = req.body;
+    const { courseId, bankName, transactionId, senderNumber, notes } = req.body;
 
-    if (!courseId || !amount || !transactionId) {
+    if (!courseId || !transactionId) {
       return res.status(400).json({
         success: false,
-        message: 'courseId, amount, and transactionId are required',
+        message: 'courseId and transactionId are required',
       });
     }
+    const amount = await getCoursePrice(courseId);
 
     const enrollment = await EnrollmentService.createEnrollment({
       studentId: user._id,
       courseId,
       payment: {
-        amount: Number(amount),
+        amount: amount,
         method: 'manual',
         transactionId: transactionId,
       },

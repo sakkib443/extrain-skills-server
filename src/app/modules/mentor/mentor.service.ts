@@ -55,7 +55,7 @@ const getSingleMentorServices = async (id: string): Promise<TMentor | null> => {
   const mongoose = await import('mongoose');
   if (mongoose.default.Types.ObjectId.isValid(id) && id.length === 24) {
     const result = await Mentor.findById(id).populate('userId', 'email role status');
-    if (result) return result;
+    if (result) return result as unknown as TMentor;
   }
   return await Mentor.findOne({ id }).populate('userId', 'email role status');
 };
@@ -68,7 +68,7 @@ const updateMentorServices = async (
   const mongoose = await import('mongoose');
   if (mongoose.default.Types.ObjectId.isValid(id) && id.length === 24) {
     const result = await Mentor.findByIdAndUpdate(id, payload, { new: true });
-    if (result) return result;
+    if (result) return result as unknown as TMentor;
   }
   return await Mentor.findOneAndUpdate({ id }, payload, { new: true });
 };

@@ -4,8 +4,8 @@
 // Docs: https://developer.sslcommerz.com/doc/v4/
 
 import config from '../../config';
+import { assertGatewayReady, isSslDemo as IS_DEMO } from './demoMode';
 
-const IS_DEMO = !config.sslcommerz.store_id || config.sslcommerz.store_id === 'demo';
 const BASE_URL = config.sslcommerz.is_live
   ? 'https://securepay.sslcommerz.com'
   : 'https://sandbox.sslcommerz.com';
@@ -37,6 +37,8 @@ const initSession = async (payload: {
       isDemo: true,
     };
   }
+
+  assertGatewayReady('Card', config.sslcommerz.store_id, IS_DEMO);
 
   // Real SSLCommerz API call
   const formData = new URLSearchParams();
@@ -83,6 +85,8 @@ const validateTransaction = async (valId: string) => {
       isDemo: true,
     };
   }
+
+  assertGatewayReady('Card', config.sslcommerz.store_id, IS_DEMO);
 
   const url = `${BASE_URL}/validator/api/validationserverAPI.php?val_id=${valId}&store_id=${config.sslcommerz.store_id}&store_passwd=${config.sslcommerz.store_pass}&format=json`;
   const response = await fetch(url);

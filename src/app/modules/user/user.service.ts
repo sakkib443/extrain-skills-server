@@ -7,7 +7,7 @@ import { NotificationService } from '../notification/notification.service';
  * Generate a user id in format: bac-(YYYY)-NN
  * Example: bac-(2025)-01, bac-(2025)-02, etc.
  */
-async function generateUserId(): Promise<string> {
+export async function generateUserId(): Promise<string> {
   const year = new Date().getFullYear();
   const prefix = `bac-(${year})-`;
 

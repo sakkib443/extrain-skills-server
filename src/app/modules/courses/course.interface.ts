@@ -13,6 +13,9 @@ export interface ICourse {
   image: string;
   fee: string;
   offerPrice?: string;
+  previewVideo?: string;
+  tagline?: string;
+  roadmap?: { title: string; text: string }[];
   rating: number;
   totalRating: number;
   totalStudentsEnroll: number;

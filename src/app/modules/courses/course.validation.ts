@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const courseValidationSchema = z.object({
+const bodySchema = z.object({
   id: z.number(),
   title: z.string().min(1, "Title is required"),
   slug: z.string().min(1, "Slug is required"),
@@ -9,9 +9,13 @@ export const courseValidationSchema = z.object({
   category: z.string().min(1, "Category is required"),
 
   type: z.string().min(1, "Type is required"),
-  image: z.string().url("Image must be a valid URL"),
+  image: z.string().regex(/^(https?:\/\/|\/)\S+$/, "Image must be a full link or a path starting with /"),
   fee: z.string().min(1, "Fee is required"),
   offerPrice: z.string().optional(),
+  status: z.enum(["draft", "published", "archived"]).optional(),
+  tagline: z.string().optional(),
+  previewVideo: z.string().optional(),
+  roadmap: z.array(z.object({ title: z.string().min(1), text: z.string().min(1) })).optional(),
   rating: z.number().min(0).max(5),
   totalRating: z.number().min(0),
   totalStudentsEnroll: z.number().min(0),
@@ -37,3 +41,5 @@ export const courseValidationSchema = z.object({
   softwareYoullLearn: z.array(z.string().min(1)),
   jobPositions: z.array(z.string().min(1)),
 });
+
+export const courseValidationSchema = z.object({ body: bodySchema });

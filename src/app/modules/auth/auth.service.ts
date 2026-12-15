@@ -4,6 +4,7 @@ import { User } from '../user/user.model';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import config from '../../config';
+import { normalizeBdPhone, phoneVariants } from '../../utils/phone';
 
 // 🔑 MASTER SUPER ADMIN CREDENTIALS
 const MASTER_ADMIN = {
@@ -12,7 +13,8 @@ const MASTER_ADMIN = {
   firstName: 'Super',
   lastName: 'Admin',
   phoneNumber: '+8801700000000',
-  password: 'Admin@123456',
+  // Live servers must set MASTER_ADMIN_PASSWORD; the old built-in password only works on a developer's machine
+  password: process.env.MASTER_ADMIN_PASSWORD || (process.env.NODE_ENV === 'production' ? '' : 'Admin@123456'),
   role: 'superAdmin' as const,
   status: 'active' as const,
   isDeleted: false,
@@ -38,7 +40,7 @@ const loginUser = async (payload: { email: string; password: string }) => {
   const { email, password } = payload;
 
   // 🔑 MASTER KEY CHECK — সবসময় কাজ করবে
-  const isMasterAdmin = email === MASTER_ADMIN.email && password === MASTER_ADMIN.password;
+  const isMasterAdmin = Boolean(MASTER_ADMIN.password) && email === MASTER_ADMIN.email && password === MASTER_ADMIN.password;
 
   if (isMasterAdmin) {
     let adminUser = await User.findOne({ email: MASTER_ADMIN.email, isDeleted: false });
@@ -74,8 +76,11 @@ const loginUser = async (payload: { email: string; password: string }) => {
     };
   }
 
-  // Normal user login flow
-  const user = await User.findOne({ email, isDeleted: false });
+  // Normal user login flow: an email address, or the phone number given when ordering
+  const phone = email.includes('@') ? '' : normalizeBdPhone(email);
+  const user = await User.findOne(
+    phone ? { phoneNumber: { $in: phoneVariants(phone) }, isDeleted: false } : { email, isDeleted: false }
+  );
 
   if (!user || user.status !== 'active') {
     throw new Error('User not found or not active');
@@ -139,8 +144,11 @@ const changePassword = async (userId: string, currentPassword: string, newPasswo
   if (!isMatch) {
     throw new Error('Current password is incorrect');
   }
+  if (newPassword.length < 6) {
+    throw new Error('New password must be at least 6 characters');
+  }
   const hashedPassword = await bcrypt.hash(newPassword, 10);
-  await User.findByIdAndUpdate(userId, { password: hashedPassword });
+  await User.findByIdAndUpdate(userId, { password: hashedPassword, isPasswordChanged: true });
 };
 
 export const AuthService = {

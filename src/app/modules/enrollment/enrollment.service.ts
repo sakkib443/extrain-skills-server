@@ -2,6 +2,7 @@ import { Enrollment } from './enrollment.model';
 import { Course } from '../courses/course.model';
 import { User } from '../user/user.model';
 import { NotificationService } from '../notification/notification.service';
+import { getCourseCost } from '../payment/coursePrice';
 
 // ─── Create Enrollment (after payment) ──────────────────────
 const createEnrollment = async (payload: {
@@ -14,6 +15,11 @@ const createEnrollment = async (payload: {
     transactionId?: string;
   };
 }) => {
+  // Only a free course can be taken for free
+  if (payload.payment.method === 'free' && (await getCourseCost(payload.courseId)) > 0) {
+    throw new Error('This course is not free. Please complete the payment.');
+  }
+
   // Check if already enrolled
   const existing = await Enrollment.findOne({
     studentId: payload.studentId,
@@ -91,7 +97,7 @@ const createEnrollment = async (payload: {
 };
 
 // ─── Verify Payment & Activate ──────────────────────────────
-const verifyPayment = async (transactionOrId: string, verifiedTrxId: string) => {
+const verifyPayment = async (transactionOrId: string, verifiedTrxId: string, paidAmount?: number) => {
   // Try to find by transactionId first, then by _id
   let enrollment = await Enrollment.findOne({
     'payment.transactionId': transactionOrId,
@@ -101,6 +107,11 @@ const verifyPayment = async (transactionOrId: string, verifiedTrxId: string) => 
     enrollment = await Enrollment.findById(transactionOrId);
   }
   if (!enrollment) throw new Error('Enrollment not found');
+
+  // The gateway must have received the full price of this order
+  if (paidAmount !== undefined && !(paidAmount >= (enrollment.payment.amount ?? 0))) {
+    throw new Error('Paid amount does not match the course price');
+  }
 
   enrollment.payment.status = 'paid';
   enrollment.payment.transactionId = verifiedTrxId || transactionOrId;

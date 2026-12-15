@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response } from 'express';
 import { EnrollmentService } from './enrollment.service';
+import { getCourseCost } from '../payment/coursePrice';
 
 // ─── Student: Create enrollment ─────────────────────────────
 const createEnrollment = async (req: Request, res: Response) => {
@@ -12,7 +13,7 @@ const createEnrollment = async (req: Request, res: Response) => {
       studentId: user._id,
       courseId,
       batchId,
-      payment,
+      payment: { ...payment, amount: await getCourseCost(courseId) },
     });
 
     res.status(201).json({

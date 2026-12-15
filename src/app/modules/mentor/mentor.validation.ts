@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const mentorValidationSchema = z.object({
+const bodySchema = z.object({
   id: z.string().min(1, 'ID is required'),
 
   name: z.string().min(1, 'Name is required'),
@@ -28,9 +28,11 @@ export const mentorValidationSchema = z.object({
     students: z.string().min(1, 'Trained students count is required'),
   }),
 
-  image: z.string().url('Valid image URL is required'),
+  image: z.string().regex(/^(https?:\/\/|\/)\S+$/, "Image must be a full link or a path starting with /"),
 
   details: z.string().min(1, 'Details is required'),
 
   lifeJourney: z.string().min(1, 'Life journey is required'),
 });
+
+export const mentorValidationSchema = z.object({ body: bodySchema });

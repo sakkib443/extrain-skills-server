@@ -4,9 +4,7 @@
 // Docs: https://developer.bka.sh/docs
 
 import config from '../../config';
-
-// ── Demo Mode — simulates bKash flow without real API ────────
-const IS_DEMO = !config.bkash.app_key || config.bkash.app_key === 'demo';
+import { assertGatewayReady, isBkashDemo as IS_DEMO } from './demoMode';
 
 // ── Token Store (in-memory for demo) ─────────────────────────
 let cachedToken: { token: string; expiresAt: number } | null = null;
@@ -17,6 +15,8 @@ const getToken = async (): Promise<string> => {
   if (IS_DEMO) {
     return 'demo_bkash_token_' + Date.now();
   }
+
+  assertGatewayReady('bKash', config.bkash.app_key, IS_DEMO);
 
   // Check cached token
   if (cachedToken && cachedToken.expiresAt > Date.now()) {

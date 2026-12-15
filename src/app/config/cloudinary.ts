@@ -67,7 +67,7 @@ export const uploadVideo = multer({
 export const uploadFile = multer({
   storage: fileStorage,
   limits: { fileSize: 50 * 1024 * 1024 }, // 50MB
-  fileFilter: (_req, file, cb) => {
+  fileFilter: (_req: Express.Request, file: { originalname: string }, cb: multer.FileFilterCallback) => {
     if (ALLOWED_FILE_TYPES.test(file.originalname)) {
       cb(null, true);
     } else {

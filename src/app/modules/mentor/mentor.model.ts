@@ -13,6 +13,10 @@ const mentorSchema = new Schema({
   work_experience: { type: [String], required: true },
   training_experience: { years: { type: String, required: true }, students: { type: String, required: true } },
   image: { type: String, required: true },
+  banner: { type: String }, // cover photo on the details page
+  linkedin: { type: String },
+  facebook: { type: String },
+  youtube: { type: String },
   details: { type: String, required: true },
   lifeJourney: { type: String, required: true },
 }, { timestamps: true });

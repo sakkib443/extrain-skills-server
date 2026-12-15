@@ -1,6 +1,7 @@
 import express from 'express';
 import { PaymentController } from './payment.controller';
 import { authMiddleware, authorize } from '../../middlewares/auth';
+import { demoOnly, isBkashDemo, isSslDemo } from './demoMode';
 
 const router = express.Router();
 
@@ -26,6 +27,7 @@ router.get(
 
 router.post(
   '/bkash/demo-complete',
+  demoOnly(isBkashDemo),
   authMiddleware,
   PaymentController.demoComplete
 );
@@ -52,6 +54,7 @@ router.post('/sslcommerz/cancel', (req, res) => {
 
 router.post(
   '/sslcommerz/demo-complete',
+  demoOnly(isSslDemo),
   authMiddleware,
   PaymentController.sslDemoComplete
 );

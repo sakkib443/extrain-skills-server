@@ -16,6 +16,10 @@ export type TMentor = {
   work_experience: string[];
   training_experience: TTrainingExperience;
   image: string;
+  banner?: string;
+  linkedin?: string;
+  facebook?: string;
+  youtube?: string;
   details: string;
   lifeJourney: string;
   createdAt?: Date;

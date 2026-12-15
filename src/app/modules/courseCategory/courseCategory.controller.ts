@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response } from 'express';
 import { CategoryService } from './courseCategory.service';
+import { Course } from '../courses/course.model';
 
 
 // CREATE Controller → নতুন category তৈরি
@@ -62,6 +63,13 @@ export const updateCategoryController = async (req: Request, res: Response) => {
 export const deleteCategoryController = async (req: Request, res: Response) => {
   try {
     const { id } = req.params; // সরাসরি স্ট্রিং আইডি নিবে
+    const courseCount = await Course.countDocuments({ category: id });
+    if (courseCount > 0) {
+      return res.status(409).json({
+        success: false,
+        message: `This category has ${courseCount} course(s). Move them to another category first.`,
+      });
+    }
     const deletedCategory = await CategoryService.deleteCategoryServices(id);
     if (!deletedCategory) return res.status(404).json({ success: false, message: 'Category not found' });
     res.status(200).json({ success: true, data: deletedCategory });

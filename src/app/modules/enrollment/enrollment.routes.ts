@@ -29,6 +29,7 @@ router.get(
 router.post(
   '/verify-payment',
   authMiddleware,
+  authorize('admin', 'trainingManager'),
   EnrollmentController.verifyPayment
 );
 
