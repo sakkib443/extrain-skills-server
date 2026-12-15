@@ -55,7 +55,8 @@ export default {
   // Client
   client_url: process.env.CLIENT_URL || 'http://localhost:3000',
 
-  // This API's own public address. SSLCommerz posts its results here, so in production it must be a
-  // real domain (its firewall turns away addresses with a raw IP in them).
+  // Where SSLCommerz posts its results. It must be a real domain (its firewall turns away addresses
+  // with a raw IP in them); the website forwards /api/payment/sslcommerz/* here, so the website's
+  // address works.
   server_url: (process.env.SERVER_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/+$/, ''),
 };
