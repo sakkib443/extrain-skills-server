@@ -15,13 +15,21 @@ export const captureValidationSchema = z.object({
 });
 
 // Sent with the order button: everything is needed
-export const placeValidationSchema = z.object({
-  body: z.object({
-    key: text(64),
-    name: z.string().trim().min(1).max(100),
-    phone: z.string().trim().min(11).max(30),
-    email: z.string().trim().email().max(120),
-    location: z.string().trim().min(1).max(200),
-    courseId: z.string().trim().min(1).max(40),
+const orderBody = z.object({
+  key: text(64),
+  name: z.string().trim().min(1).max(100),
+  phone: z.string().trim().min(11).max(30),
+  email: z.string().trim().email().max(120),
+  location: z.string().trim().min(1).max(200),
+  courseId: z.string().trim().min(1).max(40),
+});
+
+export const placeValidationSchema = z.object({ body: orderBody });
+
+// Paying online: also the price the page showed, and the page to come back to afterwards
+export const payValidationSchema = z.object({
+  body: orderBody.extend({
+    amount: z.number().int().positive(),
+    returnPath: z.string().trim().max(120).regex(/^\/[a-zA-Z0-9\-/]*$/).optional(),
   }),
 });

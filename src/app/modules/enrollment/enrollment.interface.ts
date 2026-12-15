@@ -10,6 +10,8 @@ export interface IPayment {
   transactionId?: string;
   status: TPaymentStatus;
   paidAt?: Date;
+  // Money actually received, when an admin records less (or other) than the whole price
+  paidAmount?: number;
   gatewayData?: Record<string, any>;
 }
 

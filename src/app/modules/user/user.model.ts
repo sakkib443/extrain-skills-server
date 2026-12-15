@@ -28,6 +28,13 @@ const userSchema = new Schema<IUser>(
   },
   {
     timestamps: true,
+    // A password hash never leaves the server, in any reply that includes a user
+    toJSON: {
+      transform: (_doc, ret: Record<string, any>) => {
+        delete ret.password;
+        return ret;
+      },
+    },
   }
 );
 

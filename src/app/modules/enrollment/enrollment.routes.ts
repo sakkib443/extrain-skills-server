@@ -91,6 +91,22 @@ router.patch(
   EnrollmentController.transferCourse
 );
 
+// ── Admin: Edit an order (buyer, money, statuses) ───────────
+router.patch(
+  '/order/:id/details',
+  authMiddleware,
+  authorize('admin'),
+  EnrollmentController.updateOrderDetails
+);
+
+// ── Admin: Set a new password for the enrolled student ──────
+router.patch(
+  '/:id/password',
+  authMiddleware,
+  authorize('admin'),
+  EnrollmentController.setStudentPassword
+);
+
 // ── Generic update (batchId, studentStatus, etc.) ───────────
 router.patch(
   '/:id',

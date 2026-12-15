@@ -1,8 +1,10 @@
+import { Types } from 'mongoose';
 import { Enrollment } from './enrollment.model';
 import { Course } from '../courses/course.model';
 import { User } from '../user/user.model';
 import { NotificationService } from '../notification/notification.service';
 import { getCourseCost } from '../payment/coursePrice';
+import { normalizeBdPhone, phoneVariants } from '../../utils/phone';
 
 // ─── Create Enrollment (after payment) ──────────────────────
 const createEnrollment = async (payload: {
@@ -13,6 +15,7 @@ const createEnrollment = async (payload: {
     amount: number;
     method: 'bkash' | 'sslcommerz' | 'manual' | 'free';
     transactionId?: string;
+    gatewayData?: Record<string, unknown>;
   };
 }) => {
   // Only a free course can be taken for free
@@ -57,9 +60,12 @@ const createEnrollment = async (payload: {
 
   // If there's an existing cancelled/expired enrollment, update it
   if (existing) {
+    // Earlier tries at the payment page stay in the order's history
+    const earlierTries = (existing.payment as any)?.gatewayData?.events;
     existing.status = 'pending';
     existing.payment = {
       ...payload.payment,
+      ...(earlierTries?.length && { gatewayData: { ...(payload.payment.gatewayData || {}), events: earlierTries } }),
       status: payload.payment.method === 'free' ? 'paid' : 'pending',
       paidAt: payload.payment.method === 'free' ? new Date() : undefined,
     } as any;
@@ -78,6 +84,7 @@ const createEnrollment = async (payload: {
       amount: payload.payment.amount,
       method: payload.payment.method,
       transactionId: payload.payment.transactionId,
+      gatewayData: payload.payment.gatewayData,
       status: payload.payment.method === 'free' ? 'paid' : 'pending',
       paidAt: payload.payment.method === 'free' ? new Date() : undefined,
     },
@@ -97,16 +104,27 @@ const createEnrollment = async (payload: {
 };
 
 // ─── Verify Payment & Activate ──────────────────────────────
-const verifyPayment = async (transactionOrId: string, verifiedTrxId: string, paidAmount?: number) => {
-  // Try to find by transactionId first, then by _id
+// details: what the gateway reported (bank transaction id, card or wallet, its own time), kept on the
+// order so the admin statement can show exactly how and when the money came in
+const verifyPayment = async (
+  transactionOrId: string,
+  verifiedTrxId: string,
+  paidAmount?: number,
+  details?: Record<string, unknown>,
+) => {
+  // Find by transaction id (the gateway's own id is kept in gatewayData.tranId, because transactionId
+  // is replaced once the payment is verified), then by _id
   let enrollment = await Enrollment.findOne({
-    'payment.transactionId': transactionOrId,
     isDeleted: false,
+    $or: [{ 'payment.transactionId': transactionOrId }, { 'payment.gatewayData.tranId': transactionOrId }],
   });
-  if (!enrollment) {
+  if (!enrollment && Types.ObjectId.isValid(transactionOrId)) {
     enrollment = await Enrollment.findById(transactionOrId);
   }
   if (!enrollment) throw new Error('Enrollment not found');
+
+  // SSLCommerz reports one payment twice (IPN and the buyer's return): the second report changes nothing
+  if (enrollment.payment.status === 'paid' && enrollment.status === 'active') return enrollment;
 
   // The gateway must have received the full price of this order
   if (paidAmount !== undefined && !(paidAmount >= (enrollment.payment.amount ?? 0))) {
@@ -117,6 +135,10 @@ const verifyPayment = async (transactionOrId: string, verifiedTrxId: string, pai
   enrollment.payment.transactionId = verifiedTrxId || transactionOrId;
   enrollment.payment.paidAt = new Date();
   enrollment.status = 'active';
+  if (details) {
+    enrollment.payment.gatewayData = { ...(enrollment.payment.gatewayData || {}), ...details };
+    enrollment.markModified('payment.gatewayData');
+  }
 
   // ── Batch Auto-Assign ──────────────────────────────────
   if (!enrollment.batchId) {
@@ -200,7 +222,9 @@ const getAllEnrollments = async (query: {
   includeDeleted?: boolean;
 }) => {
   const { status, page = 1, limit = 20, includeDeleted = false } = query;
-  const filter: any = {};
+  // An online payment that never went through is not an order: older ones made before the
+  // payment are listed under Incomplete Orders instead
+  const filter: any = { $nor: [{ 'payment.method': 'sslcommerz', 'payment.status': { $ne: 'paid' }, status: 'pending' }] };
   if (!includeDeleted) {
     filter.isDeleted = false;
   }
@@ -270,6 +294,139 @@ const getStats = async () => {
   };
 };
 
+// ─── Admin: Edit an order after it was placed ───────────────
+// The buyer's name, email and phone live on their account; the money, statuses and location live
+// on the order. Only the fields sent are changed. A move to "active" does what confirming does
+// (batch, seat count); a move away from it gives the seat back.
+const ORDER_STATUSES = ['pending', 'active', 'cancelled', 'completed'];
+const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded'];
+const PAYMENT_METHODS = ['bkash', 'sslcommerz', 'manual', 'free'];
+
+const autoAssignBatch = async (enrollment: any) => {
+  if (enrollment.batchId) return;
+  try {
+    const { Batch } = await import('../batch/batch.model');
+    const course = await Course.findById(enrollment.courseId);
+    if (!course) return;
+    const batch = await Batch.findOne({
+      courseName: course.title,
+      status: { $in: ['active', 'upcoming'] },
+      isDeleted: false,
+    }).sort({ startDate: 1 });
+    if (batch) enrollment.batchId = batch._id;
+  } catch (e) {
+    console.error('Batch auto-assign failed:', e);
+  }
+};
+
+const updateOrderDetails = async (enrollmentId: string, body: Record<string, any>) => {
+  const enrollment = await Enrollment.findById(enrollmentId);
+  if (!enrollment) throw new Error('Order not found');
+
+  // ── The buyer's account ──
+  const student = await User.findById(enrollment.studentId);
+  if (!student) throw new Error('The student account for this order was not found');
+
+  if (body.firstName !== undefined) {
+    const firstName = String(body.firstName).trim();
+    if (!firstName) throw new Error('First name cannot be empty');
+    student.firstName = firstName;
+  }
+  if (body.lastName !== undefined) student.lastName = String(body.lastName).trim();
+
+  if (body.email !== undefined) {
+    const email = String(body.email).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('That email address does not look right');
+    if (email !== student.email) {
+      const taken = await User.findOne({ email, _id: { $ne: student._id } });
+      if (taken) throw new Error('Another account already uses this email');
+      student.email = email;
+    }
+  }
+
+  if (body.phoneNumber !== undefined) {
+    const raw = String(body.phoneNumber).trim();
+    const phone = raw ? normalizeBdPhone(raw) : '';
+    if (raw && !phone) throw new Error('Enter a Bangladeshi mobile number, like 01712345678');
+    if (phone && phone !== normalizeBdPhone(student.phoneNumber)) {
+      const taken = await User.findOne({ phoneNumber: { $in: phoneVariants(phone) }, _id: { $ne: student._id }, isDeleted: false });
+      if (taken) throw new Error('Another account already uses this phone number');
+    }
+    student.phoneNumber = phone;
+  }
+
+  // ── The order ──
+  const payment: any = enrollment.payment;
+  const wasActive = ['active', 'completed'].includes(enrollment.status);
+
+  if (body.amount !== undefined) {
+    const amount = Number(body.amount);
+    if (!Number.isFinite(amount) || amount < 0) throw new Error('Total amount must be 0 or more');
+    payment.amount = Math.round(amount);
+  }
+  if (body.paidAmount !== undefined) {
+    if (body.paidAmount === null || body.paidAmount === '') {
+      payment.paidAmount = undefined;
+    } else {
+      const paid = Number(body.paidAmount);
+      if (!Number.isFinite(paid) || paid < 0) throw new Error('Paid amount must be 0 or more');
+      if (paid > payment.amount) throw new Error('Paid amount cannot be more than the total');
+      payment.paidAmount = Math.round(paid);
+    }
+  }
+  if (body.paymentStatus !== undefined) {
+    if (!PAYMENT_STATUSES.includes(body.paymentStatus)) throw new Error('Unknown payment status');
+    if (body.paymentStatus === 'paid' && payment.status !== 'paid') payment.paidAt = new Date();
+    payment.status = body.paymentStatus;
+  }
+  if (body.method !== undefined) {
+    if (!PAYMENT_METHODS.includes(body.method)) throw new Error('Unknown payment method');
+    payment.method = body.method;
+  }
+  if (body.transactionId !== undefined) payment.transactionId = String(body.transactionId).trim();
+  if (body.location !== undefined) {
+    payment.gatewayData = { ...(payment.gatewayData || {}), location: String(body.location).trim() };
+    enrollment.markModified('payment.gatewayData');
+  }
+
+  if (body.status !== undefined) {
+    if (!ORDER_STATUSES.includes(body.status)) throw new Error('Unknown order status');
+    enrollment.status = body.status;
+  }
+  const isActive = ['active', 'completed'].includes(enrollment.status);
+  if (isActive && !wasActive) await autoAssignBatch(enrollment);
+
+  await student.save();
+  await enrollment.save();
+
+  if (isActive !== wasActive) {
+    await Course.updateOne(
+      { _id: enrollment.courseId, ...(isActive ? {} : { totalStudentsEnroll: { $gt: 0 } }) },
+      { $inc: { totalStudentsEnroll: isActive ? 1 : -1 } }
+    );
+  }
+
+  return Enrollment.findById(enrollment._id)
+    .populate('studentId', 'firstName lastName email phoneNumber')
+    .populate('courseId', 'title image slug fee')
+    .populate('batchId', 'name');
+};
+
+// ─── Admin: Set a new password for a student ────────────────
+const setStudentPassword = async (enrollmentId: string, password: string) => {
+  const value = String(password || '');
+  if (value.length < 6) throw new Error('The password needs at least 6 characters');
+  const enrollment = await Enrollment.findById(enrollmentId);
+  if (!enrollment) throw new Error('Enrollment not found');
+  const student = await User.findById(enrollment.studentId);
+  if (!student) throw new Error('The student account was not found');
+  if (student.role !== 'student') throw new Error('Only a student password can be changed here');
+  student.password = value; // hashed by the model before saving
+  student.isPasswordChanged = true;
+  await student.save();
+  return { email: student.email, phoneNumber: student.phoneNumber };
+};
+
 // ─── Approve Enrollment (Admin) ─────────────────────────────
 const approveEnrollment = async (enrollmentId: string) => {
   const enrollment = await Enrollment.findById(enrollmentId);
@@ -279,6 +436,7 @@ const approveEnrollment = async (enrollmentId: string) => {
   enrollment.status = 'active';
   enrollment.payment.status = 'paid';
   enrollment.payment.paidAt = new Date();
+  enrollment.payment.paidAmount = undefined; // confirming means the whole price is in
 
   // Auto-assign batch if not already assigned
   if (!enrollment.batchId) {
@@ -455,4 +613,6 @@ export const EnrollmentService = {
   transferCourse,
   softDeleteEnrollment,
   hardDeleteOrder,
+  updateOrderDetails,
+  setStudentPassword,
 };

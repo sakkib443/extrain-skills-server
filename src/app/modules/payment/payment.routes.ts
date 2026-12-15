@@ -33,6 +33,9 @@ router.post(
 );
 
 // ═══════ SSLCommerz Routes ══════════════════════════════════
+// Public: whether the website may offer online payment (yes/no only, never a key)
+router.get('/gateways', PaymentController.gateways);
+
 router.post(
   '/sslcommerz/init',
   authMiddleware,
@@ -43,21 +46,18 @@ router.post(
 // IPN (no auth — SSLCommerz server calls this)
 router.post('/sslcommerz/ipn', PaymentController.sslIPN);
 
-// Success/Fail callbacks (POST from SSLCommerz)
+// SSLCommerz form-POSTs the buyer's browser to these. Each records the result and sends the buyer
+// on to the website. GET too, for a buyer who opens the same address again.
 router.post('/sslcommerz/success', PaymentController.sslSuccess);
-router.post('/sslcommerz/fail', (req, res) => {
-  res.status(200).json({ success: false, message: 'Payment failed', data: req.body });
-});
-router.post('/sslcommerz/cancel', (req, res) => {
-  res.status(200).json({ success: false, message: 'Payment cancelled', data: req.body });
-});
+router.get('/sslcommerz/success', PaymentController.sslSuccess);
+router.post('/sslcommerz/fail', PaymentController.sslFail);
+router.get('/sslcommerz/fail', PaymentController.sslFail);
+router.post('/sslcommerz/cancel', PaymentController.sslCancel);
+router.get('/sslcommerz/cancel', PaymentController.sslCancel);
 
-router.post(
-  '/sslcommerz/demo-complete',
-  demoOnly(isSslDemo),
-  authMiddleware,
-  PaymentController.sslDemoComplete
-);
+// Stand-in payment page while there are no SSLCommerz keys (development machine only)
+router.get('/sslcommerz/demo-gateway', demoOnly(isSslDemo), PaymentController.demoGatewayPage);
+
 
 // ═══════ Manual Payment ═════════════════════════════════════
 router.post(

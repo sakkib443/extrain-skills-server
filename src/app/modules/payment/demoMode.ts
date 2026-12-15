@@ -5,10 +5,18 @@ import config from '../../config';
 // (NODE_ENV=development) and only while the gateway has no real keys.
 const isDevelopment = process.env.NODE_ENV === 'development';
 
-const noKey = (key?: string) => !key || key === 'demo';
+const noKey = (key?: string) => !key?.trim() || key.trim().toLowerCase() === 'demo';
+
+// SSLCommerz cannot make a single real call without both the store id and its password
+export const sslConfigured = !noKey(config.sslcommerz.store_id) && !noKey(config.sslcommerz.store_pass);
 
 export const isBkashDemo = isDevelopment && noKey(config.bkash.app_key);
-export const isSslDemo = isDevelopment && noKey(config.sslcommerz.store_id);
+export const isSslDemo = isDevelopment && !sslConfigured;
+
+// Only one of the two SSLCommerz keys set: say so when the server starts, not to a buyer at checkout
+if (!sslConfigured && !(noKey(config.sslcommerz.store_id) && noKey(config.sslcommerz.store_pass))) {
+  console.warn('[payment] SSLCommerz needs both SSLCOMMERZ_STORE_ID and SSLCOMMERZ_STORE_PASS. Online payment stays off.');
+}
 
 // Without keys and outside development the gateway is simply unavailable
 export const assertGatewayReady = (name: string, key: string | undefined, isDemo: boolean) => {

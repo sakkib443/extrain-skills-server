@@ -40,10 +40,18 @@ export const getAllUsersController = async (req: Request, res: Response) => {
   }
 };
 
+const STAFF = ['superAdmin', 'admin', 'trainingManager'];
+const ROLES = ['superAdmin', 'admin', 'trainingManager', 'mentor', 'student', 'parent'];
+const STATUSES = ['active', 'blocked', 'pending'];
+// What an admin may change here; a password goes through its own route, where it is hashed
+const EDITABLE = ['firstName', 'lastName', 'email', 'phoneNumber', 'image', 'role', 'status'];
+
 export const getSingleUserController = async (req: Request, res: Response) => {
   try {
+    const requester = (req as any).user;
     const user = await UserService.getSingleUserServices(req.params.id);
-    if (!user)
+    // Someone else's details only for staff; the same "not found" either way, so ids cannot be probed
+    if (!user || (!STAFF.includes(requester.role) && String((user as any)._id) !== String(requester._id)))
       return res
         .status(404)
         .json({ success: false, message: 'User not found' });
@@ -53,21 +61,48 @@ export const getSingleUserController = async (req: Request, res: Response) => {
   }
 };
 
+// An admin may not touch a super admin, make one, or change their own role
+const guardChange = (requester: any, target: any, payload: Record<string, any> = {}) => {
+  const isSuper = requester.role === 'superAdmin';
+  if (!isSuper && (target.role === 'superAdmin' || payload.role === 'superAdmin')) return 'Only a super admin can change a super admin';
+  if (String(target._id) === String(requester._id) && payload.role && payload.role !== target.role) return 'You cannot change your own role';
+  return '';
+};
+
 export const updateUserController = async (req: Request, res: Response) => {
   try {
-    const updatedUser = await UserService.updateUserServices(req.params.id, req.body);
+    const payload: Record<string, any> = {};
+    for (const key of EDITABLE) if (req.body?.[key] !== undefined) payload[key] = req.body[key];
+    if (!Object.keys(payload).length) return res.status(400).json({ success: false, message: 'Nothing to update' });
+    if (payload.role !== undefined && !ROLES.includes(payload.role)) return res.status(400).json({ success: false, message: 'Unknown role' });
+    if (payload.status !== undefined && !STATUSES.includes(payload.status)) return res.status(400).json({ success: false, message: 'Unknown status' });
+
+    const target = await UserService.getSingleUserServices(req.params.id);
+    if (!target) return res.status(404).json({ success: false, message: 'User not found' });
+    const refused = guardChange((req as any).user, target, payload);
+    if (refused) return res.status(403).json({ success: false, message: refused });
+
+    const updatedUser = await UserService.updateUserServices(req.params.id, payload);
     if (!updatedUser)
       return res
         .status(404)
         .json({ success: false, message: 'User not found' });
     res.status(200).json({ success: true, data: updatedUser });
   } catch (error: any) {
+    if (error?.code === 11000) return res.status(400).json({ success: false, message: 'Another account already uses this email' });
     res.status(500).json({ success: false, message: error.message });
   }
 };
 
 export const deleteUserController = async (req: Request, res: Response) => {
   try {
+    const requester = (req as any).user;
+    const target = await UserService.getSingleUserServices(req.params.id);
+    if (!target) return res.status(404).json({ success: false, message: 'User not found' });
+    if (String((target as any)._id) === String(requester._id)) return res.status(400).json({ success: false, message: 'You cannot delete your own account' });
+    const refused = guardChange(requester, target);
+    if (refused) return res.status(403).json({ success: false, message: refused });
+
     const deletedUser = await UserService.deleteUserServices(req.params.id);
     if (!deletedUser)
       return res

@@ -362,6 +362,28 @@ const hardDeleteOrder = async (req: Request, res: Response) => {
   }
 };
 
+// ─── Admin: Edit an order's details ─────────────────────────
+const updateOrderDetails = async (req: Request, res: Response) => {
+  try {
+    const result = await EnrollmentService.updateOrderDetails(req.params.id, req.body || {});
+    res.status(200).json({ success: true, message: 'Order updated', data: result });
+  } catch (error: any) {
+    // A clash on a unique field (email or phone) that slipped past the checks
+    const message = error?.code === 11000 ? 'Another account already uses this email' : error.message;
+    res.status(400).json({ success: false, message });
+  }
+};
+
+// ─── Admin: Set a student's password ────────────────────────
+const setStudentPassword = async (req: Request, res: Response) => {
+  try {
+    const result = await EnrollmentService.setStudentPassword(req.params.id, req.body?.password);
+    res.status(200).json({ success: true, message: 'Password changed', data: result });
+  } catch (error: any) {
+    res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 export const EnrollmentController = {
   createEnrollment,
   verifyPayment,
@@ -379,4 +401,6 @@ export const EnrollmentController = {
   transferCourse,
   deleteEnrollment,
   hardDeleteOrder,
+  updateOrderDetails,
+  setStudentPassword,
 };

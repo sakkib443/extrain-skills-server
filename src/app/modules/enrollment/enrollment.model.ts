@@ -16,6 +16,7 @@ const paymentSchema = new Schema(
       default: 'pending',
     },
     paidAt: { type: Date },
+    paidAmount: { type: Number, min: 0 },
     gatewayData: { type: Schema.Types.Mixed },
   },
   { _id: false }

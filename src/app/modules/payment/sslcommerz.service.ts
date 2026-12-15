@@ -1,14 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// ─── SSLCommerz Payment Service (Demo/Sandbox Mode) ──────────
-// In production, replace demo logic with real SSLCommerz API calls
+// ─── SSLCommerz Payment Service ──────────────────────────────
 // Docs: https://developer.sslcommerz.com/doc/v4/
+// Real calls need SSLCOMMERZ_STORE_ID and SSLCOMMERZ_STORE_PASS. On a development machine without
+// them, a demo gateway page stands in (see demoGatewayPage in payment.controller).
 
 import config from '../../config';
-import { assertGatewayReady, isSslDemo as IS_DEMO } from './demoMode';
+import { isSslDemo as IS_DEMO, sslConfigured } from './demoMode';
 
 const BASE_URL = config.sslcommerz.is_live
   ? 'https://securepay.sslcommerz.com'
   : 'https://sandbox.sslcommerz.com';
+
+// SSLCommerz sends its results as a form POST, which a Next.js page cannot take. So every result
+// comes to this API, which records it and then sends the buyer on to the website.
+export const SSL_CALLBACK = `${config.server_url}/api/payment/sslcommerz`;
 
 // ── 1. Init Payment Session ──────────────────────────────────
 const initSession = async (payload: {
@@ -26,19 +31,18 @@ const initSession = async (payload: {
     studentName, studentEmail, studentPhone, invoiceNumber,
   } = payload;
 
-  // Demo mode
+  // Demo mode: the invoice number is the transaction id, as it is with the real gateway
   if (IS_DEMO) {
-    const tranId = `DEMO_SSL_${Date.now()}_${Math.random().toString(36).substring(7)}`;
     return {
       status: 'SUCCESS',
-      GatewayPageURL: `${config.client_url}/payment/sslcommerz/demo?tran_id=${tranId}&amount=${amount}&courseId=${courseId}`,
+      GatewayPageURL: `${SSL_CALLBACK}/demo-gateway?tran_id=${encodeURIComponent(invoiceNumber)}`,
       sessionkey: `demo_session_${Date.now()}`,
-      tran_id: tranId,
+      tran_id: invoiceNumber,
       isDemo: true,
     };
   }
 
-  assertGatewayReady('Card', config.sslcommerz.store_id, IS_DEMO);
+  if (!sslConfigured) throw new Error('Card payment is not available right now');
 
   // Real SSLCommerz API call
   const formData = new URLSearchParams();
@@ -47,10 +51,10 @@ const initSession = async (payload: {
   formData.append('total_amount', String(amount));
   formData.append('currency', 'BDT');
   formData.append('tran_id', invoiceNumber);
-  formData.append('success_url', `${config.client_url}/payment/sslcommerz/success`);
-  formData.append('fail_url', `${config.client_url}/payment/sslcommerz/fail`);
-  formData.append('cancel_url', `${config.client_url}/payment/sslcommerz/cancel`);
-  formData.append('ipn_url', `${config.client_url.replace('3000', '5000')}/api/payment/sslcommerz/ipn`);
+  formData.append('success_url', `${SSL_CALLBACK}/success`);
+  formData.append('fail_url', `${SSL_CALLBACK}/fail`);
+  formData.append('cancel_url', `${SSL_CALLBACK}/cancel`);
+  formData.append('ipn_url', `${SSL_CALLBACK}/ipn`);
   formData.append('cus_name', studentName);
   formData.append('cus_email', studentEmail);
   formData.append('cus_phone', studentPhone || '01700000000');
@@ -64,12 +68,31 @@ const initSession = async (payload: {
   formData.append('value_a', courseId);
   formData.append('value_b', studentId);
 
-  const response = await fetch(`${BASE_URL}/gwprocess/v4`, {
+  // The session endpoint is /gwprocess/v4/api.php. Without api.php the host answers with a web page.
+  const response = await fetch(`${BASE_URL}/gwprocess/v4/api.php`, {
     method: 'POST',
     body: formData,
   });
 
-  return response.json();
+  // api.php always answers JSON, even for wrong keys. Anything else is a firewall or proxy page:
+  // log it here and give the buyer a clean message.
+  const raw = await response.text();
+  let data: any;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    console.error('[sslcommerz] non-JSON session response', {
+      status: response.status,
+      contentType: response.headers.get('content-type'),
+      bodySnippet: raw.slice(0, 300),
+    });
+    throw new Error('The payment page could not be opened. Please try again in a moment.');
+  }
+  if (data?.status !== 'SUCCESS' || !data?.GatewayPageURL) {
+    console.error('[sslcommerz] session refused:', data?.failedreason || data?.status);
+    throw new Error('The payment page could not be opened. Please try again in a moment.');
+  }
+  return { ...data, tran_id: invoiceNumber };
 };
 
 // ── 2. Validate Transaction ──────────────────────────────────
@@ -86,11 +109,22 @@ const validateTransaction = async (valId: string) => {
     };
   }
 
-  assertGatewayReady('Card', config.sslcommerz.store_id, IS_DEMO);
+  if (!sslConfigured) return { status: 'INVALID', reason: 'SSLCommerz is not configured' };
 
-  const url = `${BASE_URL}/validator/api/validationserverAPI.php?val_id=${valId}&store_id=${config.sslcommerz.store_id}&store_passwd=${config.sslcommerz.store_pass}&format=json`;
-  const response = await fetch(url);
-  return response.json();
+  const query = new URLSearchParams({
+    val_id: valId,
+    store_id: config.sslcommerz.store_id!,
+    store_passwd: config.sslcommerz.store_pass!,
+    format: 'json',
+  });
+  const response = await fetch(`${BASE_URL}/validator/api/validationserverAPI.php?${query}`);
+  const raw = await response.text();
+  try {
+    return JSON.parse(raw);
+  } catch {
+    // Without an answer the payment cannot be confirmed: treat it as not valid, so the order stays unpaid
+    return { status: 'INVALID', reason: `non-JSON validator response (HTTP ${response.status})` };
+  }
 };
 
 export const SslcommerzService = {

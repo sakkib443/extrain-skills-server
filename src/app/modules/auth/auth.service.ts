@@ -112,6 +112,18 @@ const loginUser = async (payload: { email: string; password: string }) => {
   };
 };
 
+// The same reply a login gives, for a user the server already knows is them: a buyer whose
+// account was just opened by their paid order
+const sessionFor = (user: { _id: unknown; id: string; role: string; email: string; firstName: string; lastName?: string; status?: string }) => {
+  const { accessToken, refreshToken } = generateTokens({ _id: String(user._id), role: user.role, email: user.email });
+  return {
+    token: accessToken,
+    accessToken,
+    refreshToken,
+    user: { id: user.id, firstName: user.firstName, lastName: user.lastName, role: user.role, status: user.status },
+  };
+};
+
 // Refresh token → new access token
 const refreshAccessToken = async (refreshToken: string) => {
   try {
@@ -153,6 +165,7 @@ const changePassword = async (userId: string, currentPassword: string, newPasswo
 
 export const AuthService = {
   loginUser,
+  sessionFor,
   refreshAccessToken,
   changePassword,
 };

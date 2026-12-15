@@ -47,7 +47,16 @@ interface CreateUserResponse {
 const createUserServices = async (payload: IUser): Promise<CreateUserResponse> => {
   // Do not accept externally provided id — generate it here
   const id = await generateUserId();
-  const toCreate = { ...payload, id, authProvider: 'local' as const } as IUser;
+  // Anyone can sign up, so a new account is always an active student; admins change roles later
+  const toCreate = {
+    ...payload,
+    id,
+    authProvider: 'local' as const,
+    role: 'student',
+    status: 'active',
+    isDeleted: false,
+    isPasswordChanged: false,
+  } as IUser;
 
   const newUser = await User.create(toCreate);
 
@@ -166,7 +175,7 @@ const updateUserServices = async (id: string, payload: Partial<IUser>): Promise<
   const updatedUser = await User.findOneAndUpdate(
     query,
     payload,
-    { new: true }
+    { new: true, runValidators: true }
   );
   return updatedUser;
 };
