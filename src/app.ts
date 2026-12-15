@@ -35,6 +35,11 @@ import globalErrorHandler from './app/middlewares/globalErrorHandler';
 
 const app: Application = express();
 
+// Live, the API sits behind one proxy (Coolify's). Trust that one hop, so each visitor is
+// known by their own IP: the request limits then count per visitor, not for everyone at once.
+// Only the address the proxy adds is used, so a visitor cannot pick their IP by sending the header.
+app.set('trust proxy', 1);
+
 // ✅ Security: Helmet (HTTP headers)
 app.use(helmet());
 
