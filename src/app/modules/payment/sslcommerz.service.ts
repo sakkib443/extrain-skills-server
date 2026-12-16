@@ -68,11 +68,24 @@ const initSession = async (payload: {
   formData.append('value_a', courseId);
   formData.append('value_b', studentId);
 
+  // The buyer always gets the same clean message; `gatewayReason` keeps SSLCommerz's own reason
+  // for the order history, so the admin can see why the page did not open.
+  const refused = (reason: string) =>
+    Object.assign(new Error('The payment page could not be opened. Please try again in a moment.'), {
+      gatewayReason: reason.replace(/\s+/g, ' ').trim().slice(0, 200),
+    });
+
   // The session endpoint is /gwprocess/v4/api.php. Without api.php the host answers with a web page.
-  const response = await fetch(`${BASE_URL}/gwprocess/v4/api.php`, {
-    method: 'POST',
-    body: formData,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}/gwprocess/v4/api.php`, {
+      method: 'POST',
+      body: formData,
+    });
+  } catch (e: any) {
+    console.error('[sslcommerz] could not reach the gateway:', e?.cause?.code || e?.message);
+    throw refused(`Could not reach SSLCommerz (${e?.cause?.code || e?.message || 'network error'})`);
+  }
 
   // api.php always answers JSON, even for wrong keys. Anything else is a firewall or proxy page:
   // log it here and give the buyer a clean message.
@@ -86,11 +99,12 @@ const initSession = async (payload: {
       contentType: response.headers.get('content-type'),
       bodySnippet: raw.slice(0, 300),
     });
-    throw new Error('The payment page could not be opened. Please try again in a moment.');
+    const title = raw.match(/<title>([^<]*)<\/title>/i)?.[1];
+    throw refused(`SSLCommerz sent a web page instead of a payment session (HTTP ${response.status}${title ? `: ${title}` : ''}). Usually a firewall block, check SERVER_URL`);
   }
   if (data?.status !== 'SUCCESS' || !data?.GatewayPageURL) {
     console.error('[sslcommerz] session refused:', data?.failedreason || data?.status);
-    throw new Error('The payment page could not be opened. Please try again in a moment.');
+    throw refused(`SSLCommerz refused (${config.sslcommerz.is_live ? 'live' : 'sandbox'} mode): ${data?.failedreason || data?.status || 'no reason given'}`);
   }
   return { ...data, tran_id: invoiceNumber };
 };

@@ -204,16 +204,24 @@ const startPayment = async (opts: {
   const phone = normalizeBdPhone(form.phone);
   const tranId = `EXS-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
 
-  const session = await SslcommerzService.initSession({
-    amount,
-    courseId: String(course._id),
-    courseName: course.title,
-    studentId: opts.userId || '',
-    studentName: form.name.trim() || 'Student',
-    studentEmail: form.email.trim(),
-    studentPhone: phone,
-    invoiceNumber: tranId,
-  });
+  // If the payment page does not open, the try is still kept, with SSLCommerz's reason,
+  // so it shows in Incomplete Orders; the buyer gets the same clean message
+  let session: any;
+  let refusal: any;
+  try {
+    session = await SslcommerzService.initSession({
+      amount,
+      courseId: String(course._id),
+      courseName: course.title,
+      studentId: opts.userId || '',
+      studentName: form.name.trim() || 'Student',
+      studentEmail: form.email.trim(),
+      studentPhone: phone,
+      invoiceNumber: tranId,
+    });
+  } catch (e) {
+    refusal = e;
+  }
 
   const now = new Date();
   let lead = await OrderLead.findOne({ key: opts.key, status: 'incomplete' });
@@ -237,6 +245,11 @@ const startPayment = async (opts: {
     courseTitle: course.title,
     returnPath: opts.returnPath,
     ...(opts.userId && { userId: opts.userId }),
+    ...(refusal && {
+      outcome: 'failed' as const,
+      endedAt: now,
+      reason: `Payment page did not open. ${refusal.gatewayReason || refusal.message || ''}`.trim(),
+    }),
   };
   // The form they just filled in and this payment page are one go, not two
   const last = lead.attempts[lead.attempts.length - 1];
@@ -246,8 +259,11 @@ const startPayment = async (opts: {
     lead.attempts.push(attempt);
   }
   lead.markModified('attempts');
-  await lead.save();
+  await lead.save().catch((e) => {
+    if (!refusal) throw e; // the buyer's error below matters more than a failed note
+  });
 
+  if (refusal) throw refusal;
   return { url: session.GatewayPageURL as string, tranId };
 };
 
