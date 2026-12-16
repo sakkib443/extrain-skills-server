@@ -23,4 +23,9 @@ router.get('/summary', authMiddleware, authorize('admin', 'trainingManager'), (r
   send(res, () => PageViewService.summary(String(req.query.page || '/earn-with-ai-video-editing'), Number(req.query.days) || 30)),
 );
 
+// Admins: the dashboard's card
+router.get('/overview', authMiddleware, authorize('admin', 'trainingManager'), (req: Request, res: Response) =>
+  send(res, () => PageViewService.overview(String(req.query.page || '/earn-with-ai-video-editing'))),
+);
+
 export const PageViewRoutes = router;

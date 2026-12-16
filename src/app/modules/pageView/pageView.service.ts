@@ -90,12 +90,24 @@ type SourceRow = { _id: string | null; visits: number };
 type PlatformRow = { _id: { device?: string; os?: string }; visits: number; devices: string[] };
 
 const dayKey = (t: number) => new Date(t + DHAKA).toISOString().slice(0, 10);
+// Midnight in Dhaka today
+const startOfToday = () => Math.floor((Date.now() + DHAKA) / DAY) * DAY - DHAKA;
+
+// For the dashboard's card: every visit since counting began, and the new ones today
+const overview = async (page: string) => {
+  if (!COUNTED_PAGES.includes(page)) throw fail(400, 'This page is not counted');
+  const [visits, today] = await Promise.all([
+    PageVisit.countDocuments({ page }),
+    PageVisit.countDocuments({ page, at: { $gte: new Date(startOfToday()) } }),
+  ]);
+  return { page, visits, today };
+};
 
 // What the admin sees: visits and devices over the last `days` days, day by day
 const summary = async (page: string, days: number) => {
   if (!COUNTED_PAGES.includes(page)) throw fail(400, 'This page is not counted');
   const span = [7, 30, 90].includes(days) ? days : 30;
-  const todayStart = Math.floor((Date.now() + DHAKA) / DAY) * DAY - DHAKA;
+  const todayStart = startOfToday();
   const since = new Date(todayStart - (span - 1) * DAY);
 
   const [facet] = await PageVisit.aggregate([
@@ -154,4 +166,4 @@ const summary = async (page: string, days: number) => {
   };
 };
 
-export const PageViewService = { record, summary };
+export const PageViewService = { record, summary, overview };

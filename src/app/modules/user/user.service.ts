@@ -1,6 +1,7 @@
 import { User } from './user.model';
 import { IUser } from './user.interface';
 import jwt from 'jsonwebtoken';
+import config from '../../config';
 import { NotificationService } from '../notification/notification.service';
 
 /**
@@ -63,7 +64,7 @@ const createUserServices = async (payload: IUser): Promise<CreateUserResponse> =
   const token = jwt.sign(
     { _id: newUser._id, role: newUser.role, email: newUser.email },
     process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET || 'default_secret',
-    { expiresIn: '7d' }
+    { expiresIn: config.jwt.access_expires_in as jwt.SignOptions['expiresIn'] }
   );
 
   // ── Notify admins about new registration ──
@@ -125,7 +126,7 @@ const googleLoginServices = async (payload: {
   const token = jwt.sign(
     { _id: user._id, role: user.role, email: user.email },
     process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET || 'default_secret',
-    { expiresIn: '7d' }
+    { expiresIn: config.jwt.access_expires_in as jwt.SignOptions['expiresIn'] }
   );
 
   // ── Notify admins about new Google registration (only for new users) ──

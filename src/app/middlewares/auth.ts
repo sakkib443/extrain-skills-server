@@ -29,7 +29,8 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
     (req as any).user = decoded;
     next();
   } catch (err) {
-    return res.status(403).json({ success: false, message: 'Invalid or expired token' });
+    // 401, so the dashboard signs the person out and sends them to log in, instead of showing empty pages
+    return res.status(401).json({ success: false, message: 'Invalid or expired token' });
   }
 };
 

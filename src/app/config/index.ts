@@ -11,7 +11,9 @@ export default {
   // JWT
   jwt: {
     access_secret: process.env.JWT_ACCESS_SECRET as string,
-    access_expires_in: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
+    // A login lasts a year and starts again from each dashboard visit (see /auth/me), so nobody in use
+    // is signed out. Set here, not from the server's settings, so an old short setting cannot cut it.
+    access_expires_in: '365d',
     refresh_secret: process.env.JWT_REFRESH_SECRET as string,
     refresh_expires_in: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },

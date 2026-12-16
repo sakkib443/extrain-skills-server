@@ -3,6 +3,7 @@
 import { User } from '../user/user.model';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { isValidObjectId } from 'mongoose';
 import config from '../../config';
 import { normalizeBdPhone, phoneVariants } from '../../utils/phone';
 
@@ -146,6 +147,20 @@ const refreshAccessToken = async (refreshToken: string) => {
   }
 };
 
+// A fresh login for someone already signed in, with their role as it is now. A removed or blocked
+// account gets none (null). If the database cannot be reached this throws, and the old login stays.
+const renewToken = async (current: { _id?: string; isMasterAdmin?: boolean }) => {
+  if (!current?._id || !isValidObjectId(current._id)) return null;
+  const user = await User.findById(current._id).select('role email status isDeleted').lean();
+  if (!user || user.isDeleted || user.status !== 'active') return null;
+  return generateTokens({
+    _id: String(user._id),
+    role: user.role,
+    email: user.email,
+    ...(current.isMasterAdmin ? { isMasterAdmin: true } : {}),
+  }).accessToken;
+};
+
 // Change password
 const changePassword = async (userId: string, currentPassword: string, newPassword: string) => {
   const user = await User.findById(userId);
@@ -167,5 +182,6 @@ export const AuthService = {
   loginUser,
   sessionFor,
   refreshAccessToken,
+  renewToken,
   changePassword,
 };

@@ -10,6 +10,12 @@ export const getMeController = async (req: Request, res: Response) => {
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid or expired token' });
     }
+    // Each dashboard visit swaps the login for a fresh one, so a login in use never runs out.
+    // A removed or blocked account is signed out; if the database is down the login stays as it is.
+    const token = await AuthService.renewToken(user).catch(() => undefined);
+    if (token === null) {
+      return res.status(401).json({ success: false, message: 'Invalid or expired token' });
+    }
     res.status(200).json({
       success: true,
       data: {
@@ -19,6 +25,7 @@ export const getMeController = async (req: Request, res: Response) => {
         firstName: user.firstName,
         lastName: user.lastName,
         name: user.name,
+        ...(token ? { token } : {}),
       },
     });
   } catch (error: any) {
