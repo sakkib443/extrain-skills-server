@@ -81,10 +81,13 @@ const initSession = async (payload: {
     response = await fetch(`${BASE_URL}/gwprocess/v4/api.php`, {
       method: 'POST',
       body: formData,
+      // A gateway that does not answer should not keep the buyer waiting on a spinning button
+      signal: AbortSignal.timeout(15000),
     });
   } catch (e: any) {
-    console.error('[sslcommerz] could not reach the gateway:', e?.cause?.code || e?.message);
-    throw refused(`Could not reach SSLCommerz (${e?.cause?.code || e?.message || 'network error'})`);
+    const why = e?.name === 'TimeoutError' ? 'no answer in 15 seconds' : e?.cause?.code || e?.message || 'network error';
+    console.error('[sslcommerz] could not reach the gateway:', why);
+    throw refused(`Could not reach SSLCommerz ${config.sslcommerz.is_live ? 'live' : 'sandbox'} (${why})`);
   }
 
   // api.php always answers JSON, even for wrong keys. Anything else is a firewall or proxy page:
