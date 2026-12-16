@@ -1,5 +1,5 @@
 export interface ICertificate {
-    id: string;           // Certificate ID like "BAC-CERT-001"
+    id: string;           // Certificate ID like "EXS-CERT-0001"
     studentId: string;    
     studentName: string;  
     batchId: string;      

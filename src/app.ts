@@ -54,12 +54,13 @@ const corsOptions: CorsOptions = {
     // The academy website itself: without it the browser blocks every API call from the site
     'https://extrainskills.com',
     'https://www.extrainskills.com',
-    'https://megabdcallingacademy-client.vercel.app',
     /\.vercel\.app$/,
     // The deployed site's own address(es), comma separated, from the server settings
     ...String(process.env.CLIENT_URL || '').split(',').map(url => url.trim().replace(/\/$/, '')).filter(Boolean),
   ],
   methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+  // Browsers remember this check for a while instead of asking before every API call (Chrome keeps it up to 2 hours)
+  maxAge: 86400,
   credentials: true,
 };
 app.use(cors(corsOptions));

@@ -22,7 +22,7 @@ export async function fixDuplicateUserIds(): Promise<{
         for (let i = 0; i < allUsers.length; i++) {
             const user = allUsers[i];
             const seqNum = i + 1;
-            const newId = `bac-(${year})-${String(seqNum).padStart(2, '0')}`;
+            const newId = `exs-(${year})-${String(seqNum).padStart(2, '0')}`;
 
             // Only update if the ID is different
             if (user.id !== newId) {

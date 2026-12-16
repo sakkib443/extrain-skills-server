@@ -11,13 +11,13 @@
 const DEMO_MODE = true;
 const API_URL = 'https://bulksmsbd.net/api/smsapi';
 const API_KEY = process.env.BULKSMS_API_KEY || '';
-const SENDER_ID = process.env.BULKSMS_SENDER_ID || 'BDCalling';
+const SENDER_ID = process.env.BULKSMS_SENDER_ID || 'ExtrainSkl';
 
 // ─── SMS Templates ──────────────────────────────────────────
 
 const templates = {
   welcome: (name: string) =>
-    `Welcome to Extrain Skills, ${name}! Start your learning journey today. Visit: extrainweb.com`,
+    `Welcome to Extrain Skills, ${name}! Start your learning journey today. Visit: extrainskills.com`,
 
   paymentConfirmed: (name: string, courseName: string, amount: number) =>
     `Hi ${name}, your payment of ৳${amount} for "${courseName}" is confirmed. Happy learning! - Extrain Skills`,

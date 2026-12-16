@@ -58,7 +58,7 @@ async function fixMentors() {
 
       // ─── Fix 3: No user exists → create new
       const userCount = await User.countDocuments();
-      const userId = `bac-mentor-${String(userCount + 1).padStart(3, '0')}`;
+      const userId = `exs-mentor-${String(userCount + 1).padStart(3, '0')}`;
       const nameParts = mentorName.trim().split(' ');
 
       const newUser = await User.create({

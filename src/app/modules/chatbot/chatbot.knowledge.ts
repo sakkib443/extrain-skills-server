@@ -7,16 +7,16 @@ export const AcademyKnowledge = {
   // ─── Academy Basic Info ────────────────────────
   name: 'Extrain Skills',
   nameBn: 'এক্সট্রেইন স্কিলস',
-  tagline: 'A Leading Platform for Skills Development',
-  taglineBn: 'দক্ষতা উন্নয়নের একটি নেতৃস্থানীয় প্ল্যাটফর্ম',
-  website: 'https://extrainweb.com',
+  tagline: 'Practical AI-powered IT skills, from the very basics',
+  taglineBn: 'একদম শুরু থেকে হাতে-কলমে এআই-নির্ভর আইটি দক্ষতা',
+  website: 'https://extrainskills.com',
   
   // ─── Contact Information ───────────────────────
   contact: {
     phone: '+8801711946614',
     email: 'info.exrainweb@gmail.com',
-    address: 'House 25, Road 11, DIT Project, Marul Badda, Badda, Dhaka',
-    addressBn: 'ডেইজি গার্ডেন, বাড়ি ১৪, ব্লক এ, বনশ্রী, ঢাকা-১২১৯',
+    address: 'House 25, Road 11, DIT Project, Merul Badda, Badda, Dhaka',
+    addressBn: 'বাড়ি ২৫, রোড ১১, ডিআইটি প্রজেক্ট, মেরুল বাড্ডা, বাড্ডা, ঢাকা',
     officeHours: 'Friday - Thursday: 9:00 AM - 9:00 PM',
     officeHoursBn: 'শুক্রবার - বৃহস্পতিবার: সকাল ৯:০০ - রাত ৯:০০',
     whatsapp: '8801711946614',
@@ -25,31 +25,21 @@ export const AcademyKnowledge = {
 
   // ─── About Academy ────────────────────────────
   about: {
-    en: `Extrain Skills is a leading IT training institute in Bangladesh. We provide skill-based training programs customized to meet the evolving needs of today's job market. Our courses cover web development, software development, networking, cybersecurity, database management, multimedia, programming, marketing, and design. We believe in practical learning, industry-relevant training, and a supportive community. Our mission is to bridge the skills gap, foster innovation, and create opportunities for the next generation of digital pioneers.`,
-    bn: `এক্সট্রেইন স্কিলস বাংলাদেশের একটি নেতৃস্থানীয় আইটি প্রশিক্ষণ প্রতিষ্ঠান। আমরা আজকের চাকরির বাজারের ক্রমবর্ধমান চাহিদা মেটাতে কাস্টমাইজড দক্ষতা-ভিত্তিক প্রশিক্ষণ প্রদান করি। আমাদের কোর্সগুলো ওয়েব ডেভেলপমেন্ট, সফটওয়্যার ডেভেলপমেন্ট, নেটওয়ার্কিং, সাইবার সিকিউরিটি, ডাটাবেস ম্যানেজমেন্ট, মাল্টিমিডিয়া, প্রোগ্রামিং, মার্কেটিং এবং ডিজাইন কভার করে।`,
+    en: `Extrain Skills is an IT training institute in Dhaka, Bangladesh. We teach practical, AI-powered skills through live online classes that start from the very basics: Full Stack Web Development, Graphics and UI/UX Design, Motion Graphics, Video Editing, and AI 3D Video Animation. Every course is built around real projects, so students finish with work they can show to clients and employers.`,
+    bn: `এক্সট্রেইন স্কিলস ঢাকার একটি আইটি ট্রেনিং ইনস্টিটিউট। আমরা লাইভ অনলাইন ক্লাসে একদম শুরু থেকে হাতে-কলমে এআই-নির্ভর দক্ষতা শেখাই: ফুল স্ট্যাক ওয়েব ডেভেলপমেন্ট, গ্রাফিক্স ও ইউআই/ইউএক্স ডিজাইন, মোশন গ্রাফিক্স, ভিডিও এডিটিং এবং এআই থ্রিডি ভিডিও অ্যানিমেশন। প্রতিটি কোর্স বাস্তব প্রজেক্ট ঘিরে সাজানো।`,
   },
 
   // ─── Mission & Vision ─────────────────────────
   mission: {
-    en: `Our vision is to be the world's leading IT training platform, developing a skilled workforce. Our goal is to create over 5,000 job opportunities by 2030, contributing to Digital Bangladesh. We provide industry-focused training that opens up IT career paths.`,
-    bn: `আমাদের লক্ষ্য বিশ্বের নেতৃস্থানীয় আইটি প্রশিক্ষণ প্ল্যাটফর্ম হওয়া। আমাদের লক্ষ্য ২০৩০ সালের মধ্যে ৫,০০০+ চাকরির সুযোগ তৈরি করা এবং ডিজিটাল বাংলাদেশ গড়ায় অবদান রাখা।`,
+    en: `Our aim is to give beginners practical, AI-powered skills they can start earning with, not just theory, through affordable live online classes that anyone in Bangladesh can join from home, even with just a mobile phone.`,
+    bn: `আমাদের লক্ষ্য নতুনদের হাতে-কলমে এমন এআই-নির্ভর দক্ষতা দেওয়া, যা দিয়ে তারা আয় শুরু করতে পারে, শুধু থিওরি নয়। সাশ্রয়ী লাইভ অনলাইন ক্লাস, যাতে বাংলাদেশের যে কেউ ঘরে বসে, এমনকি শুধু মোবাইল দিয়েও শিখতে পারে।`,
   },
 
   // ─── Statistics ────────────────────────────────
-  stats: {
-    totalCourses: '50+',
-    totalStudents: '6,200+',
-    placementRate: '92%',
-    rating: '4.9/5',
-    jobSupport: '100%',
-    mentors: '20+',
-    completedEvents: '100+',
-  },
-
   // ─── Course Categories ────────────────────────
   categories: {
-    en: ['AI and Automation', 'Art & Design', 'Programming', 'Digital Marketing', 'Media & Film', 'Networking & Server', 'Management', 'Diploma', 'Language Skills'],
-    bn: ['এআই এবং অটোমেশন', 'আর্ট ও ডিজাইন', 'প্রোগ্রামিং', 'ডিজিটাল মার্কেটিং', 'মিডিয়া ও ফিল্ম', 'নেটওয়ার্কিং ও সার্ভার', 'ম্যানেজমেন্ট', 'ডিপ্লোমা', 'ল্যাঙ্গুয়েজ স্কিলস'],
+    en: ['Web Development', 'Graphics & UI/UX', 'Motion Graphics', 'Video Editing', '3D Animation', 'Programming'],
+    bn: ['ওয়েব ডেভেলপমেন্ট', 'গ্রাফিক্স ও ইউআই/ইউএক্স', 'মোশন গ্রাফিক্স', 'ভিডিও এডিটিং', 'থ্রিডি অ্যানিমেশন', 'প্রোগ্রামিং'],
   },
 
   // ─── Admission Process ────────────────────────
@@ -73,7 +63,7 @@ You can also visit our office or call +8801711946614 for assistance.`,
 ৬. তাৎক্ষণিকভাবে ড্যাশবোর্ড অ্যাক্সেস পাবেন
 ৭. শেখা শুরু করুন!
 
-অফিসে আসতে বা কল করতে পারেন: +৮৮০১৩৩৫২০২৮০২`,
+অফিসে আসতে বা কল করতে পারেন: +৮৮০১৭১১-৯৪৬৬১৪`,
   },
 
   // ─── Payment Methods ──────────────────────────
@@ -97,14 +87,14 @@ For manual payment, use reference: Your Name + Course Name`,
   // ─── Certification ────────────────────────────
   certification: {
     en: `Upon successfully completing your course, you'll earn an industry-recognized certificate. Features:
-• Unique Certificate ID (BAC-CERT-XXXX)
+• Unique Certificate ID (EXS-CERT-XXXX)
 • QR Code for instant verification
 • Public verification page — anyone can verify at /verify-certificate
 • Admin-approved certificate workflow
 
 Your certificate validates your skills and strengthens your professional credibility.`,
     bn: `কোর্স সফলভাবে সম্পন্ন করলে আপনি একটি ইন্ডাস্ট্রি-স্বীকৃত সার্টিফিকেট পাবেন। বৈশিষ্ট্য:
-• ইউনিক সার্টিফিকেট আইডি (BAC-CERT-XXXX)
+• ইউনিক সার্টিফিকেট আইডি (EXS-CERT-XXXX)
 • তাৎক্ষণিক ভেরিফিকেশনের জন্য QR কোড
 • পাবলিক ভেরিফিকেশন পেজ — /verify-certificate এ যেকেউ যাচাই করতে পারে
 • অ্যাডমিন-অনুমোদিত সার্টিফিকেট
@@ -114,24 +104,16 @@ Your certificate validates your skills and strengthens your professional credibi
 
   // ─── Job Placement ────────────────────────────
   jobPlacement: {
-    en: `Extrain Skills offers comprehensive Job Placement Support:
-• 92% placement rate for our graduates
-• Dedicated placement support team
+    en: `Extrain Skills helps you get ready for work:
 • Soft Skills & CV Writing Class included
 • Interview preparation sessions
-• Industry connections and referrals
 • Job support even after course completion
-• 100% lifetime career support
 
 We don't just teach — we prepare you for the future!`,
-    bn: `এক্সট্রেইন স্কিলস সম্পূর্ণ জব প্লেসমেন্ট সাপোর্ট দেয়:
-• আমাদের গ্র্যাজুয়েটদের ৯২% প্লেসমেন্ট রেট
-• ডেডিকেটেড প্লেসমেন্ট সাপোর্ট টিম
+    bn: `এক্সট্রেইন স্কিলস আপনাকে কাজের জন্য তৈরি করে:
 • সফট স্কিলস ও সিভি রাইটিং ক্লাস অন্তর্ভুক্ত
 • ইন্টারভিউ প্রস্তুতি সেশন
-• ইন্ডাস্ট্রি কানেকশন ও রেফারেল
 • কোর্স শেষের পরেও জব সাপোর্ট
-• ১০০% লাইফটাইম ক্যারিয়ার সাপোর্ট
 
 আমরা শুধু শেখাই না — আপনাকে ভবিষ্যতের জন্য প্রস্তুত করি!`,
   },
@@ -139,8 +121,8 @@ We don't just teach — we prepare you for the future!`,
   // ─── What We Provide ──────────────────────────
   features: {
     en: [
-      'Job Placement Support — personalized advice, interview prep, industry connections',
-      'Lifetime Support — 24/7 support even after course completion',
+      'Career Guidance — CV, interview prep and freelancing help',
+      'Support — help even after the course ends',
       'Industry-Recognized Certification with QR Code verification',
       'Practical Training — hands-on projects and real-world scenarios',
       'Expert Mentors — experienced professionals as instructors',
@@ -149,8 +131,8 @@ We don't just teach — we prepare you for the future!`,
       'Career Growth Guidance — freelancing and job readiness',
     ],
     bn: [
-      'জব প্লেসমেন্ট সাপোর্ট — ব্যক্তিগত পরামর্শ, ইন্টারভিউ প্রস্তুতি, ইন্ডাস্ট্রি সংযোগ',
-      'লাইফটাইম সাপোর্ট — কোর্স শেষের পরেও ২৪/৭ সাপোর্ট',
+      'ক্যারিয়ার গাইডেন্স — সিভি, ইন্টারভিউ প্রস্তুতি ও ফ্রিল্যান্সিং সাহায্য',
+      'সাপোর্ট — কোর্স শেষের পরেও সাহায্য',
       'QR কোড ভেরিফিকেশন সহ ইন্ডাস্ট্রি-স্বীকৃত সার্টিফিকেশন',
       'প্র্যাক্টিক্যাল ট্রেইনিং — হ্যান্ডস-অন প্রজেক্ট ও রিয়েল-ওয়ার্ল্ড সিনারিও',
       'এক্সপার্ট মেন্টরস — অভিজ্ঞ পেশাদাররা ইনস্ট্রাক্টর হিসেবে',
@@ -191,6 +173,6 @@ Contact us at +8801711946614 or attend a free seminar for exclusive offers!`,
 • সব কোর্সে কিস্তি/EMI অপশন আছে
 • আমাদের ইভেন্ট পেজে আসন্ন ফ্রি সেমিনার দেখুন
 
-যোগাযোগ করুন +৮৮০১৩৩৫২০২৮০২ অথবা ফ্রি সেমিনারে যোগ দিন!`,
+যোগাযোগ করুন +৮৮০১৭১১-৯৪৬৬১৪ অথবা ফ্রি সেমিনারে যোগ দিন!`,
   },
 };

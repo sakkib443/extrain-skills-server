@@ -8,13 +8,13 @@ import { Attendance } from '../attendance/attendance.model';
 import { Exam, ExamSubmission } from '../exam/exam.model';
 import { Installment } from '../installment/installment.model';
 
-/** Generate unique certificate ID: BAC-CERT-XXXX */
+/** Generate unique certificate ID: EXS-CERT-XXXX (numbering carries on from any older BAC-CERT ids) */
 async function generateCertificateId(): Promise<string> {
-    const prefix = 'BAC-CERT-';
-    const lastCert = await Certificate.findOne({ id: { $regex: /^BAC-CERT-\d+$/ } }).sort({ id: -1 }).lean();
+    const prefix = 'EXS-CERT-';
+    const lastCert = await Certificate.findOne({ id: { $regex: /^(BAC|EXS)-CERT-\d+$/ } }).sort({ id: -1 }).lean();
     let nextNum = 1;
     if (lastCert?.id) {
-        const match = lastCert.id.match(/BAC-CERT-(\d+)/);
+        const match = lastCert.id.match(/-CERT-(\d+)/);
         if (match) nextNum = parseInt(match[1], 10) + 1;
     }
     const totalCount = await Certificate.countDocuments({});

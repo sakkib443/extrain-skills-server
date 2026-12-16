@@ -24,7 +24,7 @@ const DEFAULT_SETTINGS = {
     // Brand / Identity
     brandName: 'Extrain Skills',
     brandNameBn: 'এক্সট্রেইন স্কিলস',
-    websiteUrl: 'https://extrainweb.com',
+    websiteUrl: 'https://extrainskills.com',
 
     // Hero
     heroAcademyName: 'Extrain Skills',
@@ -43,8 +43,8 @@ const DEFAULT_SETTINGS = {
 
     // Social
     facebookUrl: 'https://www.facebook.com/extrainweb',
-    youtubeUrl: 'https://extrainweb.com',
-    linkedinUrl: 'https://extrainweb.com',
+    youtubeUrl: '',
+    linkedinUrl: '',
 };
 
 async function seedSettings() {

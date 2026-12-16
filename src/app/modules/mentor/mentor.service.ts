@@ -22,7 +22,7 @@ const createMentorServices = async (payload: TMentor & { password?: string }) =>
   } else {
     // Create new user
     const userCount = await User.countDocuments();
-    const userId = `bac-mentor-${String(userCount + 1).padStart(3, '0')}`;
+    const userId = `exs-mentor-${String(userCount + 1).padStart(3, '0')}`;
     user = await User.create({
       id: userId,
       email,

@@ -4,12 +4,12 @@ import jwt from 'jsonwebtoken';
 import { NotificationService } from '../notification/notification.service';
 
 /**
- * Generate a user id in format: bac-(YYYY)-NN
- * Example: bac-(2025)-01, bac-(2025)-02, etc.
+ * Generate a user id in format: exs-(YYYY)-NN
+ * Example: exs-(2026)-01, exs-(2026)-02, etc. (older accounts keep their bac- ids)
  */
 export async function generateUserId(): Promise<string> {
   const year = new Date().getFullYear();
-  const prefix = `bac-(${year})-`;
+  const prefix = `exs-(${year})-`;
 
   // Count total users to get the next sequence number
   // This ensures unique IDs even if previous IDs were malformed
@@ -17,7 +17,7 @@ export async function generateUserId(): Promise<string> {
 
   // Also check for the highest sequence number in existing IDs with proper format
   const usersWithProperFormat = await User.find({
-    id: { $regex: `^bac-\\(\\d{4}\\)-\\d+$` }
+    id: { $regex: `^(bac|exs)-\\(\\d{4}\\)-\\d+$` }
   }).select('id').lean();
 
   let maxSeq = totalUsers; // Start with total count as minimum

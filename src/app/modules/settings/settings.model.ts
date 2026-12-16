@@ -6,7 +6,7 @@ const settingsSchema = new Schema<ISiteSettings>(
         // Brand / Identity
         brandName: { type: String, default: 'Extrain Skills' },
         brandNameBn: { type: String, default: 'এক্সট্রেইন স্কিলস' },
-        websiteUrl: { type: String, default: 'https://extrainweb.com' },
+        websiteUrl: { type: String, default: 'https://extrainskills.com' },
 
         // Hero Section - English
         heroBadge: { type: String, default: '🎓 A Leading Platform for Skills Development' },
@@ -33,8 +33,8 @@ const settingsSchema = new Schema<ISiteSettings>(
 
         // Social Links
         facebookUrl: { type: String, default: 'https://www.facebook.com/extrainweb' },
-        youtubeUrl: { type: String, default: 'https://extrainweb.com' },
-        linkedinUrl: { type: String, default: 'https://extrainweb.com' },
+        youtubeUrl: { type: String, default: '' },
+        linkedinUrl: { type: String, default: '' },
     },
     { timestamps: true }
 );

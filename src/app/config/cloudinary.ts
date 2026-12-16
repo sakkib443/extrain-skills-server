@@ -14,7 +14,7 @@ cloudinary.config({
 const imageStorage = new CloudinaryStorage({
   cloudinary,
   params: async (_req, file) => ({
-    folder: 'bdcalling-academy/images',
+    folder: 'extrain-skills/images',
     allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
     transformation: [{ width: 1280, height: 720, crop: 'limit', quality: 'auto' }],
     public_id: `${Date.now()}-${file.originalname.split('.')[0]}`,
@@ -25,7 +25,7 @@ const imageStorage = new CloudinaryStorage({
 const videoStorage = new CloudinaryStorage({
   cloudinary,
   params: async (_req, file) => ({
-    folder: 'bdcalling-academy/videos',
+    folder: 'extrain-skills/videos',
     resource_type: 'video',
     allowed_formats: ['mp4', 'mov', 'avi', 'mkv', 'webm'],
     public_id: `${Date.now()}-${file.originalname.split('.')[0]}`,
@@ -42,7 +42,7 @@ const fileStorage = new CloudinaryStorage({
       .replace(/[^a-zA-Z0-9_-]/g, '_')
       .substring(0, 60);
     return {
-      folder: 'bdcalling-academy/materials',
+      folder: 'extrain-skills/materials',
       resource_type: 'raw',
       // NOTE: Do NOT use allowed_formats with resource_type: 'raw' — it causes errors
       public_id: `${Date.now()}-${safeName}`,
