@@ -7,6 +7,7 @@ export interface IPageVisit {
   page: string;
   visitorId: string;
   device: 'mobile' | 'tablet' | 'desktop';
+  os: 'android' | 'ios' | 'windows' | 'mac' | 'linux' | 'other';
   source: string;
   at: Date;
   lastAt: Date;
@@ -18,6 +19,7 @@ const pageVisitSchema = new Schema<IPageVisit>(
     page: { type: String, required: true },
     visitorId: { type: String, required: true },
     device: { type: String, enum: ['mobile', 'tablet', 'desktop'], default: 'desktop' },
+    os: { type: String, enum: ['android', 'ios', 'windows', 'mac', 'linux', 'other'], default: 'other' },
     source: { type: String, default: 'direct' },
     at: { type: Date, required: true },
     lastAt: { type: Date, required: true },

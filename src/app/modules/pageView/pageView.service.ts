@@ -14,10 +14,24 @@ const fail = (status: number, message: string) => Object.assign(new Error(messag
 // Link previews and robots that run scripts are not people
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|facebot|preview|headless|lighthouse|pingdom|curl|wget|python|axios|node-fetch|go-http/i;
 
-const deviceOf = (ua: string): 'mobile' | 'tablet' | 'desktop' => {
-  if (/iPad|Tablet|PlayBook|Silk|Android(?!.*Mobile)/i.test(ua)) return 'tablet';
+// An iPad asks for the computer version of pages, so its browser says "Macintosh"; only the touch screen
+// the page reports gives it away
+const isIpad = (ua: string, touch: number) => /iPad/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
+
+const deviceOf = (ua: string, touch: number): 'mobile' | 'tablet' | 'desktop' => {
+  if (isIpad(ua, touch) || /Tablet|PlayBook|Silk|Android(?!.*Mobile)/i.test(ua)) return 'tablet';
   if (/Mobi|iPhone|iPod|Android|Windows Phone/i.test(ua)) return 'mobile';
   return 'desktop';
+};
+
+// The phone's or computer's system. A laptop and a desktop computer look the same to a website.
+const osOf = (ua: string, touch: number) => {
+  if (/iPhone|iPod/.test(ua) || isIpad(ua, touch)) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  if (/Windows/i.test(ua)) return 'windows';
+  if (/Macintosh|Mac OS X/.test(ua)) return 'mac';
+  if (/Linux|CrOS|X11/i.test(ua)) return 'linux';
+  return 'other';
 };
 
 // Where the visitor came from: the ad's tag first, then the click id, then the page that linked here
@@ -49,6 +63,7 @@ const record = async (body: Record<string, unknown>, ua: string) => {
   if (!/^[a-zA-Z0-9-]{8,64}$/.test(visitorId)) throw fail(400, 'Invalid visitor');
   if (!ua || BOT.test(ua)) return { counted: false };
 
+  const touch = Math.min(Math.max(Number(body.touch) || 0, 0), 20);
   const now = new Date();
   const same = await PageVisit.findOneAndUpdate(
     { page, visitorId, lastAt: { $gte: new Date(+now - VISIT_GAP) } },
@@ -60,7 +75,8 @@ const record = async (body: Record<string, unknown>, ua: string) => {
   await PageVisit.create({
     page,
     visitorId,
-    device: deviceOf(ua),
+    device: deviceOf(ua, touch),
+    os: osOf(ua, touch),
     source: sourceOf(String(body.utm || '').slice(0, 40), String(body.click || ''), String(body.ref || '').slice(0, 100)),
     at: now,
     lastAt: now,
@@ -71,6 +87,7 @@ const record = async (body: Record<string, unknown>, ua: string) => {
 
 type DayRow = { _id: string; visits: number; devices: string[] };
 type SourceRow = { _id: string | null; visits: number };
+type PlatformRow = { _id: { device?: string; os?: string }; visits: number; devices: string[] };
 
 const dayKey = (t: number) => new Date(t + DHAKA).toISOString().slice(0, 10);
 
@@ -92,6 +109,7 @@ const summary = async (page: string, days: number) => {
         ],
         perDevice: [{ $group: { _id: '$visitorId', visits: { $sum: 1 }, device: { $first: '$device' } } }],
         sources: [{ $group: { _id: '$source', visits: { $sum: 1 } } }, { $sort: { visits: -1 } }],
+        platforms: [{ $group: { _id: { device: '$device', os: '$os' }, visits: { $sum: 1 }, devices: { $addToSet: '$visitorId' } } }],
       },
     },
   ]);
@@ -125,6 +143,13 @@ const summary = async (page: string, days: number) => {
       more: perDevice.filter((d) => d.visits >= 3).length,
     },
     deviceTypes: ['mobile', 'desktop', 'tablet'].map((type) => ({ type, devices: perDevice.filter((d) => d.device === type).length })),
+    // Visits and devices for each kind of device and its system, e.g. mobile + android
+    platforms: facet.platforms.map((p: PlatformRow) => ({
+      device: p._id.device || 'desktop',
+      os: p._id.os || 'other',
+      visits: p.visits,
+      devices: p.devices.length,
+    })),
     sources: facet.sources.map((s: SourceRow) => ({ source: s._id || 'direct', visits: s.visits })),
   };
 };
