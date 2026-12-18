@@ -9,7 +9,7 @@ export interface IOrderAttempt {
   endedAt?: Date;
   outcome?: 'cancelled' | 'failed' | 'paid' | 'ordered';
   reason?: string;
-  source?: 'landing' | 'course-page';
+  source?: 'landing' | 'course-page' | 'checkout';
   // A payment try
   tranId?: string;
   amount?: number;
@@ -49,7 +49,7 @@ const attemptSchema = new Schema<IOrderAttempt>(
     endedAt: { type: Date },
     outcome: { type: String, enum: ['cancelled', 'failed', 'paid', 'ordered'] },
     reason: { type: String },
-    source: { type: String, enum: ['landing', 'course-page'] },
+    source: { type: String, enum: ['landing', 'course-page', 'checkout'] },
     tranId: { type: String },
     amount: { type: Number },
     courseRef: { type: String },

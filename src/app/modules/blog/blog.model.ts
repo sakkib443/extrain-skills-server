@@ -3,15 +3,17 @@ import { IBlog } from './blog.interface';
 
 const blogSchema = new Schema<IBlog>(
     {
-        title: { type: String, required: true },
-        titleBn: { type: String, required: false },
-        excerpt: { type: String, required: false },
-        excerptBn: { type: String, required: false },
+        // sparse: posts from before the slug existed have none
+        slug: { type: String, unique: true, sparse: true, trim: true },
+        title: { type: String, required: true, trim: true },
+        titleBn: { type: String },
+        excerpt: { type: String },
+        excerptBn: { type: String },
         content: { type: String, required: true },
-        contentBn: { type: String, required: false },
-        category: { type: String, required: true },
-        author: { type: String, required: true, default: 'Admin' },
-        image: { type: String, required: true },
+        contentBn: { type: String },
+        category: { type: String, default: 'Other' },
+        author: { type: String, default: 'Extrain Skills' },
+        image: { type: String, default: '' },
         tags: [{ type: String }],
         status: {
             type: String,

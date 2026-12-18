@@ -9,6 +9,8 @@ export interface ICourse {
   category: Types.ObjectId;
 
   type: string;
+  courseKind?: 'full' | 'short';
+  totalDurationMinutes?: number;
   status: 'draft' | 'published' | 'archived';
   image: string;
   fee: string;

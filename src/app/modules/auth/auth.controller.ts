@@ -12,7 +12,8 @@ export const getMeController = async (req: Request, res: Response) => {
     }
     // Each dashboard visit swaps the login for a fresh one, so a login in use never runs out.
     // A removed or blocked account is signed out; if the database is down the login stays as it is.
-    const token = await AuthService.renewToken(user).catch(() => undefined);
+    // Looking at someone's panel keeps its short login.
+    const token = user.viewBy ? undefined : await AuthService.renewToken(user).catch(() => undefined);
     if (token === null) {
       return res.status(401).json({ success: false, message: 'Invalid or expired token' });
     }

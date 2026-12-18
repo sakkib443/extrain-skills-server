@@ -188,8 +188,8 @@ const stats = async (req: Request, res: Response) => {
 // Send to Students
 const sendToStudents = async (req: Request, res: Response) => {
   try {
-    const result = await ClassScheduleService.sendToStudents(req.params.id);
-    res.status(200).json({ success: true, message: 'Sent to students', data: result });
+    const { cls, notified } = await ClassScheduleService.sendToStudents(req.params.id);
+    res.status(200).json({ success: true, message: 'Sent to students', data: cls, notified });
   } catch (error: any) {
     res.status(400).json({ success: false, message: error.message });
   }
@@ -205,32 +205,9 @@ const getByBatch = async (req: Request, res: Response) => {
   }
 };
 
-// Upload material file to Cloudinary (returns URL)
-const uploadMaterial = async (req: Request, res: Response) => {
-  try {
-    const file = (req as any).file;
-    if (!file) return res.status(400).json({ success: false, message: 'No file uploaded' });
-    // Cloudinary multer storage puts the URL in file.path
-    const fileUrl = file.path || file.secure_url || file.url;
-    const originalName = file.originalname || 'file';
-    const ext = originalName.split('.').pop()?.toLowerCase() || 'pdf';
-    res.status(200).json({
-      success: true,
-      data: {
-        fileUrl,
-        fileName: originalName,
-        fileType: ext,
-        size: file.size,
-      },
-    });
-  } catch (error: any) {
-    res.status(400).json({ success: false, message: error.message });
-  }
-};
-
 export const ClassScheduleController = {
   create, getAll, getOne, update, remove,
   myClasses, uploadRecording, addRecording, removeRecording, addMaterial, removeMaterial,
   studentSchedule, todayClasses, stats,
-  sendToStudents, getByBatch, uploadMaterial,
+  sendToStudents, getByBatch,
 };

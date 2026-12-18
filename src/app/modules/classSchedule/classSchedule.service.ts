@@ -221,6 +221,7 @@ const sendToStudents = async (classId: string) => {
     { new: true }
   ).populate('batchId', 'id courseName');
 
+  let notified = 0;
   // Create notifications ONLY for students enrolled in THIS specific batch
   try {
     const { Enrollment } = await import('../enrollment/enrollment.model');
@@ -238,11 +239,12 @@ const sendToStudents = async (classId: string) => {
 
     const notifications = enrollments.map(e => ({
       userId: e.studentId,
-      title: `📚 New Class Material: ${rawCls.title}`,
-      message: `New material has been uploaded for ${batchName}${batchCode ? ` (${batchCode})` : ''}. Check your batch materials.`,
-      type: 'info',
-      isRead: false,
+      type: 'class',
+      title: `New class material: ${rawCls.title}`,
+      message: `New material is added for ${batchName}${batchCode ? ` (${batchCode})` : ''}. See it in your Batch Materials.`,
+      link: `/dashboard/user/materials/${batchObjectId}/${rawCls._id}`,
     }));
+    notified = notifications.length;
 
     if (notifications.length > 0) {
       await Notification.insertMany(notifications);
@@ -251,9 +253,10 @@ const sendToStudents = async (classId: string) => {
     console.log(`✅ Sent notifications to ${notifications.length} students in batch ${batchCode}`);
   } catch (e) {
     console.error('Notification send failed:', e);
+    throw new Error('Could not send the notification');
   }
 
-  return cls;
+  return { cls, notified };
 };
 
 // ─── Get Classes by Batch ───────────────────────────────────

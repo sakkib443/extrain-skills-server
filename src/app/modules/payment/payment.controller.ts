@@ -76,7 +76,8 @@ const execute = async (req: Request, res: Response) => {
 
     if (result.statusCode === '0000' || result.transactionStatus === 'Completed') {
       const trxId = result.trxID || result.paymentID;
-      await EnrollmentService.verifyPayment(paymentID, trxId, result.isDemo ? undefined : Number(result.amount));
+      const paid: any = await EnrollmentService.verifyPayment(paymentID, trxId, result.isDemo ? undefined : Number(result.amount));
+      if (paid?.studentId && paid?.courseId) await OrderService.markOrdered(String(paid.studentId), String(paid.courseId), 'paid').catch(() => null);
 
       return res.status(200).json({
         success: true,
@@ -138,6 +139,7 @@ const demoComplete = async (req: Request, res: Response) => {
       });
     }
 
+    await OrderService.markOrdered(String(user._id), String(courseId), 'paid').catch(() => null);
     res.status(200).json({
       success: true,
       message: 'Demo payment completed! Course access activated.',
@@ -391,6 +393,7 @@ const submitManualPayment = async (req: Request, res: Response) => {
       });
     }
 
+    await OrderService.markOrdered(String(user._id), String(courseId), 'ordered').catch(() => null);
     res.status(200).json({
       success: true,
       message: 'Manual payment submitted. Awaiting admin verification.',

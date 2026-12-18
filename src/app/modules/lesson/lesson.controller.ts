@@ -57,12 +57,11 @@ const deleteLesson = async (req: Request, res: Response) => {
 
 const addMaterial = async (req: Request, res: Response) => {
   try {
-    const file = (req as any).file;
     const material = {
-      title: req.body.title || file?.originalname || 'Untitled',
-      fileUrl: file?.path || req.body.fileUrl,
-      fileType: req.body.fileType || file?.mimetype || 'unknown',
-      fileSize: file?.size,
+      title: req.body.title || 'Untitled',
+      fileUrl: req.body.fileUrl,
+      fileType: req.body.fileType || 'unknown',
+      fileSize: req.body.fileSize,
     };
     const result = await LessonService.addMaterial(req.params.id, material);
     res.status(200).json({ success: true, message: 'Material added', data: result });

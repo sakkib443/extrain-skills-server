@@ -1,10 +1,11 @@
+import { batchesOfMentor } from '../mentor/mentor.access';
 import { Types } from 'mongoose';
 import { Enrollment } from './enrollment.model';
 import { Course } from '../courses/course.model';
 import { User } from '../user/user.model';
 import { NotificationService } from '../notification/notification.service';
 import { getCourseCost } from '../payment/coursePrice';
-import { normalizeBdPhone, phoneVariants } from '../../utils/phone';
+import { normalizeBdPhone, phoneVariants, realEmail } from '../../utils/phone';
 
 // ─── Create Enrollment (after payment) ──────────────────────
 const createEnrollment = async (payload: {
@@ -62,7 +63,7 @@ const createEnrollment = async (payload: {
   if (existing) {
     // Earlier tries at the payment page stay in the order's history
     const earlierTries = (existing.payment as any)?.gatewayData?.events;
-    existing.status = 'pending';
+    existing.status = payload.payment.method === 'free' ? 'active' : 'pending';
     existing.payment = {
       ...payload.payment,
       ...(earlierTries?.length && { gatewayData: { ...(payload.payment.gatewayData || {}), events: earlierTries } }),
@@ -70,6 +71,9 @@ const createEnrollment = async (payload: {
       paidAt: payload.payment.method === 'free' ? new Date() : undefined,
     } as any;
     await existing.save();
+    if (existing.status === 'active') {
+      await Course.findByIdAndUpdate(payload.courseId, { $inc: { totalStudentsEnroll: 1 } });
+    }
     // Notify admins about re-enrollment too
     await notifyAdmins();
     return existing;
@@ -224,7 +228,7 @@ const getAllEnrollments = async (query: {
   const { status, page = 1, limit = 20, includeDeleted = false } = query;
   // An online payment that never went through is not an order: older ones made before the
   // payment are listed under Incomplete Orders instead
-  const filter: any = { $nor: [{ 'payment.method': 'sslcommerz', 'payment.status': { $ne: 'paid' }, status: 'pending' }] };
+  const filter: any = { $nor: [{ 'payment.method': { $in: ['sslcommerz', 'bkash'] }, 'payment.status': { $ne: 'paid' }, status: 'pending' }] };
   if (!includeDeleted) {
     filter.isDeleted = false;
   }
@@ -490,14 +494,11 @@ const getStudentPayments = async (studentId: string) => {
 
 // ─── Mentor: Get students in mentor's batches ──────────────
 const getMentorStudents = async (userId: string) => {
-  // Find mentor by userId
-  const { Mentor } = await import('../mentor/mentor.model');
   const { Batch } = await import('../batch/batch.model');
-  const mentor = await Mentor.findOne({ userId });
-  if (!mentor) return { students: [], batches: [] };
+  const mine = await batchesOfMentor(userId);
+  if (!mine) return { students: [], batches: [] };
 
-  // Find all batches assigned to this mentor
-  const mentorBatches = await Batch.find({ mentorId: mentor._id, isDeleted: false })
+  const mentorBatches = await Batch.find(mine)
     .populate('courseId', 'title image type')
     .lean();
 
@@ -509,13 +510,17 @@ const getMentorStudents = async (userId: string) => {
   const students = await Enrollment.find({
     batchId: { $in: batchIds },
     isDeleted: false,
+    // Not the orders still waiting for payment or cancelled
+    status: { $in: ['active', 'completed', 'expired'] },
   })
-    .populate('studentId', 'firstName lastName name email phoneNumber')
+    .populate('studentId', 'firstName lastName name email phoneNumber image')
     .populate('courseId', 'title image slug fee')
     .populate('batchId', 'id name courseName classTime classDays')
     .sort({ createdAt: -1 })
     .lean();
 
+  // The made-up email of someone who signed up by phone is not shown
+  for (const { studentId } of students as unknown as { studentId: { email?: string } | null }[]) if (studentId) studentId.email = realEmail(studentId.email);
   return { students, batches: mentorBatches };
 };
 

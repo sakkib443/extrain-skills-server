@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response } from 'express';
 import { BlogService } from './blog.services';
+import { createBlogSchema, updateBlogSchema } from './blog.validation';
 
 // CREATE Blog
 const createBlogController = async (req: Request, res: Response) => {
     try {
-        const blog = await BlogService.createBlogService(req.body);
+        const blog = await BlogService.createBlogService(createBlogSchema.parse({ body: req.body }).body as any);
         res.status(201).json({
             success: true,
             message: 'Blog created successfully',
@@ -44,7 +45,7 @@ const getSingleBlogController = async (req: Request, res: Response) => {
 const updateBlogController = async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const updatedBlog = await BlogService.updateBlogService(id, req.body);
+        const updatedBlog = await BlogService.updateBlogService(id, updateBlogSchema.parse({ body: req.body }).body as any);
         if (!updatedBlog) {
             return res.status(404).json({ success: false, message: 'Blog not found' });
         }
@@ -71,6 +72,26 @@ const deleteBlogController = async (req: Request, res: Response) => {
             message: 'Blog deleted successfully',
             data: deletedBlog,
         });
+    } catch (error: any) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+// Dashboard: all posts, drafts included
+const getManagedBlogsController = async (_req: Request, res: Response) => {
+    try {
+        res.status(200).json({ success: true, data: await BlogService.getAllBlogsService(true) });
+    } catch (error: any) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+// Dashboard: one post, also when it is a draft
+const getManagedBlogController = async (req: Request, res: Response) => {
+    try {
+        const blog = await BlogService.getSingleBlogService(req.params.id, true);
+        if (!blog) return res.status(404).json({ success: false, message: 'Blog not found' });
+        res.status(200).json({ success: true, data: blog });
     } catch (error: any) {
         res.status(500).json({ success: false, message: error.message });
     }
@@ -103,6 +124,8 @@ export const BlogController = {
     getSingleBlogController,
     updateBlogController,
     deleteBlogController,
+    getManagedBlogsController,
+    getManagedBlogController,
     getFeaturedBlogsController,
     getBlogsByCategoryController,
 };

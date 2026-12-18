@@ -9,6 +9,7 @@ const bodySchema = z.object({
   category: z.string().min(1, "Category is required"),
 
   type: z.string().min(1, "Type is required"),
+  courseKind: z.enum(["full", "short"]).optional(),
   image: z.string().regex(/^(https?:\/\/|\/)\S+$/, "Image must be a full link or a path starting with /"),
   fee: z.string().min(1, "Fee is required"),
   offerPrice: z.string().optional(),
@@ -23,10 +24,10 @@ const bodySchema = z.object({
   // Mentor কে ObjectId হিসেবে নেবে (string with length validation)
   mentor: z.string().min(1, "Mentor ID is required"),
 
-  technology: z.string().min(1, "Technology is required"),
-  courseStart: z.string().min(1, "Course start date is required"),
-  durationMonth: z.number().min(1),
-  lectures: z.number().min(1),
+  technology: z.string().optional().default(""),
+  courseStart: z.string().optional().default("Start anytime"),
+  durationMonth: z.number().min(0).default(0),
+  lectures: z.number().min(0).default(0),
   totalExam: z.number().min(0),
   totalProject: z.number().min(0),
   details: z.string().min(1, "Details are required"),

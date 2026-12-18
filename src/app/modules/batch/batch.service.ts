@@ -1,9 +1,17 @@
 import { Batch } from './batch.model';
 import { IBatch } from './batch.interface';
-import { Mentor } from '../mentor/mentor.model';
+import { batchesOfMentor } from '../mentor/mentor.access';
+import { ClassSchedule } from '../classSchedule/classSchedule.model';
+
+// The course on a batch card, with its mentor for a batch that has none of its own
+const COURSE = { path: 'courseId', select: 'title image type mentor', populate: { path: 'mentor', select: 'name image designation' } };
+
+// The form sends '' for "no mentor", which is not an id
+const clean = (payload: Partial<IBatch>): Partial<IBatch> => ((payload.mentorId as unknown) === '' ? { ...payload, mentorId: null } : payload);
 
 // Create a new batch — batch id MUST be provided manually by admin
-const createBatch = async (payload: Partial<IBatch>): Promise<IBatch> => {
+const createBatch = async (body: Partial<IBatch>): Promise<IBatch> => {
+    const payload = clean(body);
     const id = (payload.id || '').trim();
     if (!id) {
         throw new Error('Batch ID is required. Please enter a batch ID manually.');
@@ -40,7 +48,7 @@ const createBatch = async (payload: Partial<IBatch>): Promise<IBatch> => {
 // Get all batches (with courseId populated)
 const getAllBatches = async (): Promise<IBatch[]> => {
     const batches = await Batch.find({ isDeleted: false })
-        .populate('courseId', 'title image type')
+        .populate(COURSE)
         .populate('mentorId', 'name image designation')
         .sort({ createdAt: -1 });
     return batches;
@@ -63,7 +71,8 @@ const getBatchesByCourse = async (courseId: string): Promise<IBatch[]> => {
 };
 
 // Update batch — allow editing id manually too, with uniqueness check
-const updateBatch = async (id: string, payload: Partial<IBatch>): Promise<IBatch | null> => {
+const updateBatch = async (id: string, body: Partial<IBatch>): Promise<IBatch | null> => {
+    const payload = clean(body);
     if (payload.id !== undefined) {
         const newId = (payload.id || '').trim();
         if (!newId) {
@@ -93,16 +102,17 @@ const deleteBatch = async (id: string): Promise<IBatch | null> => {
         { isDeleted: true },
         { new: true }
     );
+    // Classes still to come must not stay on anybody's schedule
+    if (batch) await ClassSchedule.updateMany({ batchId: batch._id, isDeleted: false, date: { $gt: new Date() }, status: 'scheduled' }, { isDeleted: true });
     return batch;
 };
 
 // Get batches by mentor (via userId)
 const getBatchesByMentor = async (userId: string): Promise<IBatch[]> => {
-    // Find mentor by userId
-    const mentor = await Mentor.findOne({ userId });
-    if (!mentor) return [];
-    const batches = await Batch.find({ mentorId: mentor._id, isDeleted: false })
-        .populate('courseId', 'title image type fee')
+    const mine = await batchesOfMentor(userId);
+    if (!mine) return [];
+    const batches = await Batch.find(mine)
+        .populate(COURSE)
         .populate('mentorId', 'name image designation')
         .sort({ startDate: -1 });
     return batches;

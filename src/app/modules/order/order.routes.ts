@@ -44,6 +44,11 @@ router.post('/session', limit(20), (req: Request, res: Response) =>
   send(res, () => OrderService.claimSession(String(req.body?.ref || ''), String(req.body?.code || '')))
 );
 
+// A logged-in student opened the checkout page: kept under Incomplete Orders until the order is in
+router.post('/checkout-start', limit(60), authMiddleware, authorize('student'), (req: Request, res: Response) =>
+  send(res, () => OrderService.checkoutStart(String((req as any).user._id), String(req.body?.courseId || '')))
+);
+
 // Names and phone numbers: admins only
 router.use(authMiddleware, authorize('admin', 'trainingManager'));
 router.get('/leads', (_req: Request, res: Response) => send(res, () => OrderService.list()));

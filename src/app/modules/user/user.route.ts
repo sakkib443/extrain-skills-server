@@ -4,6 +4,7 @@ import validateRequest from '../../middlewares/validateRequest';
 import { signupValidationSchema, googleLoginValidationSchema } from './user.validation';
 import { authMiddleware, authorize } from '../../middlewares/auth';
 import { fixDuplicateUserIds } from './user.migration';
+import { People } from './people';
 
 const router = express.Router();
 
@@ -22,6 +23,16 @@ router.post('/fix-duplicate-ids', authMiddleware, authorize(), async (req, res) 
         res.status(500).json({ success: false, message: error.message });
     }
 });
+
+// The People pages of the admin
+router.get('/people', authMiddleware, authorize('admin', 'trainingManager'), People.list);
+router.post('/people', authMiddleware, authorize('admin'), People.create);
+// authorize with no roles: super admin only
+router.post('/people/view-as', authMiddleware, authorize(), People.viewAs);
+router.get('/people/:id', authMiddleware, authorize('admin'), People.one);
+router.patch('/people/:id', authMiddleware, authorize('admin'), People.update);
+router.patch('/people/:id/password', authMiddleware, authorize('admin'), People.setPassword);
+router.delete('/people/:id', authMiddleware, authorize('admin'), People.remove);
 
 // Routes with :id parameter - these must come AFTER specific routes
 // One person: themselves or staff (checked in the controller)

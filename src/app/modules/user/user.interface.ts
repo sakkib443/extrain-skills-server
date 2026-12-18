@@ -6,6 +6,7 @@ export interface IUser {
   phoneNumber?: string;
   password?: string;
   isPasswordChanged?: boolean;
+  loginsFrom?: Date; // logins made before this moment no longer work
   role: 'superAdmin' | 'admin' | 'trainingManager' | 'mentor' | 'student' | 'parent';
   status?: 'active' | 'blocked' | 'pending';
   isDeleted?: boolean;

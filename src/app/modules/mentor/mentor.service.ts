@@ -1,49 +1,17 @@
 import { TMentor } from './mentor.interface';
 import { Mentor } from './mentor.model';
 import { User } from '../user/user.model';
+import { forgetAccount } from '../../middlewares/auth';
 
-// CREATE — Auto creates a User account with role 'mentor'
-const createMentorServices = async (payload: TMentor & { password?: string }) => {
-  const mentorEmail = payload.email;
-  const mentorName = payload.name || 'Mentor';
-  const nameParts = mentorName.trim().split(' ');
-
-  // Generate email if missing
-  const email = mentorEmail || mentorName.toLowerCase().replace(/\s+/g, '') + '@gmail.com';
-
-  // Check if user already exists
-  let user = await User.findOne({ email });
-  if (user) {
-    // Update role to mentor if different
-    if (user.role !== 'mentor') {
-      user.role = 'mentor' as any;
-      await user.save();
-    }
-  } else {
-    // Create new user
-    const userCount = await User.countDocuments();
-    const userId = `exs-mentor-${String(userCount + 1).padStart(3, '0')}`;
-    user = await User.create({
-      id: userId,
-      email,
-      firstName: nameParts[0],
-      lastName: nameParts.slice(1).join(' ') || '',
-      phoneNumber: payload.phone || '',
-      password: payload.password || 'Mentor@123456',
-      role: 'mentor',
-      status: 'active',
-      isDeleted: false,
-      isPasswordChanged: false,
-      image: payload.image || '',
-    });
-  }
-
-  // Create mentor with userId link
-  const mentorData = { ...payload, email, userId: user._id };
-  delete (mentorData as any).password; // Don't save password in mentor collection
-  const result = await Mentor.create(mentorData);
-  return result;
+// The next free MNT-001, MNT-002…
+const nextId = async () => {
+  const ids = await Mentor.find().select('id').lean();
+  const last = Math.max(0, ...ids.map((m) => Number((m.id.match(/^MNT-0*(\d+)$/i) || [])[1]) || 0));
+  return `MNT-${String(last + 1).padStart(3, '0')}`;
 };
+
+// CREATE — only the profile on the website. Their login is made on the Mentors page, with its own password.
+const createMentorServices = async (payload: Partial<TMentor>) => Mentor.create({ ...payload, id: payload.id || (await nextId()) });
 
 // READ ALL
 const getAllMentorsServices = async () => {
@@ -83,9 +51,10 @@ const deleteMentorServices = async (id: string): Promise<TMentor | null> => {
   if (!mentor) {
     mentor = await Mentor.findOneAndDelete({ id });
   }
-  // Deactivate linked user
+  // Close their login too, unless it is (also) an admin's
   if (mentor?.userId) {
-    await User.findByIdAndUpdate(mentor.userId, { status: 'blocked', isDeleted: true });
+    await User.updateOne({ _id: mentor.userId, role: 'mentor' }, { status: 'blocked', isDeleted: true });
+    forgetAccount(String(mentor.userId));
   }
   return mentor;
 };

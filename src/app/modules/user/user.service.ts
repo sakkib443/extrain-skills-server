@@ -1,5 +1,6 @@
 import { User } from './user.model';
 import { IUser } from './user.interface';
+import { normalizeBdPhone, phoneVariants, standInEmail } from '../../utils/phone';
 import jwt from 'jsonwebtoken';
 import config from '../../config';
 import { NotificationService } from '../notification/notification.service';
@@ -46,12 +47,21 @@ interface CreateUserResponse {
 }
 
 const createUserServices = async (payload: IUser): Promise<CreateUserResponse> => {
+  // An email or a phone number is enough to sign up
+  const phone = normalizeBdPhone(payload.phoneNumber);
+  const email = payload.email?.trim() || '';
+  if (!email && !phone) throw new Error('A valid phone number is required');
+  if (phone && (await User.exists({ phoneNumber: { $in: phoneVariants(phone) }, isDeleted: false })))
+    throw new Error('An account with this phone number already exists');
+
   // Do not accept externally provided id — generate it here
   const id = await generateUserId();
   // Anyone can sign up, so a new account is always an active student; admins change roles later
   const toCreate = {
     ...payload,
     id,
+    email: email || standInEmail(phone),
+    phoneNumber: phone || payload.phoneNumber || '',
     authProvider: 'local' as const,
     role: 'student',
     status: 'active',

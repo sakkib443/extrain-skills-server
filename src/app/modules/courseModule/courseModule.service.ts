@@ -1,5 +1,7 @@
 import { CourseModule } from './courseModule.model';
 import { ICourseModule } from './courseModule.interface';
+import { Lesson } from '../lesson/lesson.model';
+import { syncCourseTotals } from '../lesson/courseTotals';
 
 const createModule = async (payload: ICourseModule) => {
   // Auto-set order if not provided
@@ -33,6 +35,9 @@ const updateModule = async (id: string, payload: Partial<ICourseModule>) => {
 const deleteModule = async (id: string) => {
   const result = await CourseModule.findByIdAndUpdate(id, { isDeleted: true }, { new: true });
   if (!result) throw new Error('Module not found');
+  // The lessons of a deleted module go with it
+  await Lesson.updateMany({ moduleId: id }, { isDeleted: true });
+  await syncCourseTotals(result.courseId);
   return result;
 };
 

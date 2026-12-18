@@ -1,6 +1,7 @@
 import express from 'express';
 import { EnrollmentController } from './enrollment.controller';
 import { authMiddleware, authorize } from '../../middlewares/auth';
+import { OwnCourse } from '../mentor/mentor.access';
 
 const router = express.Router();
 
@@ -45,6 +46,7 @@ router.get(
   '/course/:courseId',
   authMiddleware,
   authorize('admin', 'trainingManager', 'mentor'),
+  OwnCourse.byParam,
   EnrollmentController.getCourseEnrollments
 );
 

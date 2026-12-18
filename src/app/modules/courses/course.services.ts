@@ -18,6 +18,7 @@ const getAllCoursesServices = async (query?: {
   search?: string;
   category?: string;
   type?: string;
+  courseKind?: string;
   status?: string;
   sort?: string;
   page?: number;
@@ -26,7 +27,7 @@ const getAllCoursesServices = async (query?: {
 }): Promise<{ courses: ICourse[]; total: number; page: number; totalPages: number }> => {
   const filter: any = {};
   const {
-    search, category, type, status,
+    search, category, type, courseKind, status,
     sort = 'newest', page = 1, limit = 50,
     publicOnly = false,
   } = query || {};
@@ -44,6 +45,10 @@ const getAllCoursesServices = async (query?: {
 
   // Type filter
   if (type) filter.type = type;
+
+  // Full course / short course (older courses have no value and are full courses)
+  if (courseKind === 'short') filter.courseKind = 'short';
+  else if (courseKind === 'full') filter.courseKind = { $ne: 'short' };
 
   // Search
   if (search) {

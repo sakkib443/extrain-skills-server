@@ -30,6 +30,7 @@ import { AssignmentRoutes } from './app/modules/assignment/assignment.routes';
 import { AnalyticsRoutes } from './app/modules/analytics/analytics.routes';
 import { NotificationRoutes } from './app/modules/notification/notification.routes';
 import { OrderRoutes } from './app/modules/order/order.routes';
+import { FileRoutes, UploadRoutes } from './app/modules/upload/upload';
 import { PageViewRoutes } from './app/modules/pageView/pageView.routes';
 import { ChatbotRoutes } from './app/modules/chatbot/chatbot.routes';
 import globalErrorHandler from './app/middlewares/globalErrorHandler';
@@ -65,9 +66,15 @@ const corsOptions: CorsOptions = {
 };
 app.use(cors(corsOptions));
 
+// On the developer's own computer every page, tab and test counts as one visitor, so the limits
+// would lock the developer out. They are off only there; a visitor from anywhere else is still counted.
+const isLocalDev = (req: Request) =>
+  process.env.NODE_ENV === 'development' && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.ip || '');
+
 // ✅ Security: Rate Limiting (global — 500 req per 15min per IP)
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
+  skip: isLocalDev,
   max: 500, // increase for dev — reduce to 100 in production
   standardHeaders: true,
   legacyHeaders: false,
@@ -75,9 +82,13 @@ const globalLimiter = rateLimit({
 });
 app.use('/api', globalLimiter);
 
+// Uploaded pictures and videos. Outside /api, so a page full of pictures does not use up a visitor's requests
+app.use('/uploads', FileRoutes);
+
 // ✅ Security: Auth Rate Limiting (stricter — failed attempts per 15min)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
+  skip: isLocalDev,
   max: 50, // dev-friendly; reduce to ~10 in production
   standardHeaders: true,
   legacyHeaders: false,
@@ -125,6 +136,7 @@ app.use('/api/notifications', NotificationRoutes);
 app.use('/api/chatbot', ChatbotRoutes);
 app.use('/api/orders', OrderRoutes);
 app.use('/api/views', PageViewRoutes);
+app.use('/api/uploads', UploadRoutes);
 
 // Health check
 app.get('/', (req: Request, res: Response) => {

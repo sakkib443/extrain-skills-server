@@ -1,4 +1,5 @@
 export interface IBlog {
+    slug?: string; // The post's name in the address: /blogs/<slug>
     title: string;
     titleBn?: string;
     excerpt?: string;
@@ -7,7 +8,7 @@ export interface IBlog {
     contentBn?: string;
     category: string;
     author: string;
-    image: string;
+    image?: string;
     tags: string[];
     status: 'published' | 'draft';
     featured: boolean;

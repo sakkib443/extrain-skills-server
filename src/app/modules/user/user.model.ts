@@ -11,6 +11,7 @@ const userSchema = new Schema<IUser>(
     phoneNumber: { type: String, default: '' },
     password: { type: String, required: false, default: '' },
     isPasswordChanged: { type: Boolean, default: false },
+    loginsFrom: { type: Date },
     role: {
       type: String,
       enum: ['superAdmin', 'admin', 'trainingManager', 'mentor', 'student', 'parent'],

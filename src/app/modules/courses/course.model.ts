@@ -9,6 +9,9 @@ const courseSchema = new Schema<ICourse>({
   category: { type: Schema.Types.ObjectId, ref: 'Category', required: true },
 
   type: { type: String, required: true },
+  // Full course or short course. Courses saved before this field existed count as full courses.
+  courseKind: { type: String, enum: ['full', 'short'], default: 'full' },
+  totalDurationMinutes: { type: Number, default: 0 },
   status: { type: String, enum: ['draft', 'published', 'archived'], default: 'published' },
   image: { type: String, required: true },
   fee: { type: String, required: true },
@@ -22,10 +25,10 @@ const courseSchema = new Schema<ICourse>({
 
   mentor: { type: Schema.Types.ObjectId, ref: 'Mentor', required: true },
 
-  technology: { type: String, required: true },
-  courseStart: { type: String, required: true },
-  durationMonth: { type: Number, required: true },
-  lectures: { type: Number, required: true },
+  technology: { type: String, default: '' },
+  courseStart: { type: String, default: 'Start anytime' },
+  durationMonth: { type: Number, default: 0 },
+  lectures: { type: Number, default: 0 },
   totalExam: { type: Number, required: true },
   totalProject: { type: Number, required: true },
   details: { type: String, required: true },

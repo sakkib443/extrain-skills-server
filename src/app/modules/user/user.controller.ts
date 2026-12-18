@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response } from 'express';
 import { UserService } from './user.service';
+import { forgetAccount } from '../../middlewares/auth';
 
 export const createUserController = async (req: Request, res: Response) => {
   try {
@@ -83,6 +84,7 @@ export const updateUserController = async (req: Request, res: Response) => {
     if (refused) return res.status(403).json({ success: false, message: refused });
 
     const updatedUser = await UserService.updateUserServices(req.params.id, payload);
+    forgetAccount(String((target as any)._id));
     if (!updatedUser)
       return res
         .status(404)
@@ -104,6 +106,7 @@ export const deleteUserController = async (req: Request, res: Response) => {
     if (refused) return res.status(403).json({ success: false, message: refused });
 
     const deletedUser = await UserService.deleteUserServices(req.params.id);
+    forgetAccount(String((target as any)._id));
     if (!deletedUser)
       return res
         .status(404)

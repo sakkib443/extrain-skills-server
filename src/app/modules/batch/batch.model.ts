@@ -38,9 +38,9 @@ const batchSchema = new Schema<IBatch>(
             type: [String],
             default: [],
         },
+        // Optional: no value means no limit
         maxStudents: {
             type: Number,
-            default: 50,
         },
         status: {
             type: String,

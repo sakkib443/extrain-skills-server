@@ -16,11 +16,12 @@ export const createCourseController = async (req: Request, res: Response) => {
 // GET All Courses (supports ?search=&category=&type=&sort=&page=&limit=&status=)
 export const getAllCoursesController = async (req: Request, res: Response) => {
   try {
-    const { search, category, type, sort, page, limit, status } = req.query;
+    const { search, category, type, courseKind, sort, page, limit, status } = req.query;
     const result = await CourseService.getAllCoursesServices({
       search: search as string,
       category: category as string,
       type: type as string,
+      courseKind: courseKind as string,
       status: status as string,
       sort: sort as string,
       page: page ? Number(page) : 1,

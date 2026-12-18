@@ -3,8 +3,20 @@ import { Category } from "./courseCategory.model";
 
 
 // CREATE → নতুন category তৈরি করে
-const createCategoryServices = async (payload: ICategory): Promise<ICategory> => {
-  const newCategory = await Category.create(payload);
+// The same name twice (capital letters aside) would show two equal choices in the course filter
+const refuseTakenName = async (name?: string, exceptId?: string) => {
+  if (!name) return;
+  const pattern = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+  if (await Category.exists({ name: pattern, ...(exceptId && { _id: { $ne: exceptId } }) })) {
+    throw Object.assign(new Error('A category with this name already exists'), { status: 409 });
+  }
+};
+
+// The number is given here when none is sent: one more than the highest
+const createCategoryServices = async (payload: Partial<ICategory>): Promise<ICategory> => {
+  await refuseTakenName(payload.name);
+  const last = await Category.findOne().sort({ id: -1 });
+  const newCategory = await Category.create({ ...payload, id: payload.id ?? (last?.id || 0) + 1 });
   return newCategory;
 };
 
@@ -30,7 +42,8 @@ const updateCategoryServices = async (
   id: string,
   payload: Partial<ICategory>
 ): Promise<ICategory | null> => {
-  return await Category.findByIdAndUpdate(id, payload, { new: true });
+  await refuseTakenName(payload.name, id);
+  return await Category.findByIdAndUpdate(id, payload, { new: true, runValidators: true });
 };
 
 export const CategoryService = {

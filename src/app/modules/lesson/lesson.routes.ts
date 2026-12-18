@@ -1,7 +1,7 @@
 import express from 'express';
 import { LessonController } from './lesson.controller';
-import { uploadFile, uploadVideo } from '../../config/cloudinary';
 import { authMiddleware, authorize } from '../../middlewares/auth';
+import { OwnCourse } from '../mentor/mentor.access';
 
 const router = express.Router();
 
@@ -15,6 +15,7 @@ router.post(
   '/create',
   authMiddleware,
   authorize('admin', 'trainingManager', 'mentor'),
+  OwnCourse.byBody,
   LessonController.createLesson
 );
 
@@ -22,6 +23,7 @@ router.patch(
   '/:id',
   authMiddleware,
   authorize('admin', 'trainingManager', 'mentor'),
+  OwnCourse.byLesson,
   LessonController.updateLesson
 );
 
@@ -37,7 +39,7 @@ router.post(
   '/:id/materials',
   authMiddleware,
   authorize('admin', 'trainingManager', 'mentor'),
-  uploadFile.single('file'),
+  OwnCourse.byLesson,
   LessonController.addMaterial
 );
 
@@ -45,6 +47,7 @@ router.delete(
   '/:id/materials/:materialId',
   authMiddleware,
   authorize('admin', 'trainingManager', 'mentor'),
+  OwnCourse.byLesson,
   LessonController.removeMaterial
 );
 

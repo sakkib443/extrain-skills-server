@@ -25,7 +25,6 @@ const lessonSchema = new Schema<ILesson>(
     },
     videoUrl: { type: String },
     videoDuration: { type: Number },
-    videoPublicId: { type: String },
     textContent: { type: String },
     materials: [materialSchema],
     order: { type: Number, required: true, default: 1 },

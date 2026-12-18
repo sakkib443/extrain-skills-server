@@ -6,19 +6,20 @@ const mentorSchema = new Schema({
   name: { type: String, required: true },
   email: { type: String },
   phone: { type: String },
+  // Only the name, the title and the photo are needed; the website leaves out what is empty
   designation: { type: String, required: true },
-  subject: { type: String, required: true },
-  specialized_area: { type: [String], required: true },
-  education_qualification: { type: [String], required: true },
-  work_experience: { type: [String], required: true },
-  training_experience: { years: { type: String, required: true }, students: { type: String, required: true } },
+  subject: { type: String, default: '' },
+  specialized_area: { type: [String], default: [] },
+  education_qualification: { type: [String], default: [] },
+  work_experience: { type: [String], default: [] },
+  training_experience: { years: { type: String, default: '' }, students: { type: String, default: '' } },
   image: { type: String, required: true },
   banner: { type: String }, // cover photo on the details page
   linkedin: { type: String },
   facebook: { type: String },
   youtube: { type: String },
-  details: { type: String, required: true },
-  lifeJourney: { type: String, required: true },
+  details: { type: String, default: '' },
+  lifeJourney: { type: String, default: '' },
 }, { timestamps: true });
 
 export const Mentor = model('Mentor', mentorSchema);

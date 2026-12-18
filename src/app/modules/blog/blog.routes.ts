@@ -1,27 +1,23 @@
 import express from 'express';
 import { BlogController } from './blog.controller';
+import validateRequest from '../../middlewares/validateRequest';
+import { authMiddleware, authorize } from '../../middlewares/auth';
+import { createBlogSchema, updateBlogSchema } from './blog.validation';
 
 const router = express.Router();
+const canManage = [authMiddleware, authorize('admin', 'trainingManager')];
 
-// Create blog
-router.post('/create', BlogController.createBlogController);
+// The dashboard: drafts included
+router.get('/manage', canManage, BlogController.getManagedBlogsController);
+router.get('/manage/:id', canManage, BlogController.getManagedBlogController);
+router.post('/create', canManage, validateRequest(createBlogSchema), BlogController.createBlogController);
+router.patch('/:id', canManage, validateRequest(updateBlogSchema), BlogController.updateBlogController);
+router.delete('/:id', canManage, BlogController.deleteBlogController);
 
-// Get all blogs
+// The website: published posts only
 router.get('/', BlogController.getAllBlogsController);
-
-// Get featured blogs
 router.get('/featured', BlogController.getFeaturedBlogsController);
-
-// Get blogs by category
 router.get('/category/:category', BlogController.getBlogsByCategoryController);
-
-// Get single blog by ID
-router.get('/:id', BlogController.getSingleBlogController);
-
-// Update blog by ID
-router.patch('/:id', BlogController.updateBlogController);
-
-// Delete blog by ID
-router.delete('/:id', BlogController.deleteBlogController);
+router.get('/:id', BlogController.getSingleBlogController); // slug, or the old id
 
 export const BlogRoutes = router;

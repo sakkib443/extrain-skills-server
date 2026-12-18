@@ -3,11 +3,11 @@ import { Schema, model, Types } from 'mongoose';
 export interface IClassSchedule {
   batchId: Types.ObjectId;
   courseId: Types.ObjectId;
-  mentorId: Types.ObjectId;
+  mentorId?: Types.ObjectId; // empty while the batch has no mentor
   title: string;
   topic: string;
   date: Date;
-  startTime: string;    // "20:00"
+  startTime: string;    // "20:00", or empty: at the batch's usual time
   endTime: string;      // "22:00"
   type: 'live' | 'offline' | 'recorded';
   meetingLink?: string;  // Zoom/Meet/Teams link
@@ -36,12 +36,12 @@ const classScheduleSchema = new Schema<IClassSchedule>(
   {
     batchId: { type: Schema.Types.ObjectId, ref: 'Batch', required: true },
     courseId: { type: Schema.Types.ObjectId, ref: 'Course' },
-    mentorId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    mentorId: { type: Schema.Types.ObjectId, ref: 'User' },
     title: { type: String, required: true },
-    topic: { type: String, required: true },
+    topic: { type: String, default: '' },
     date: { type: Date, required: true },
-    startTime: { type: String, required: true },
-    endTime: { type: String, required: true },
+    startTime: { type: String, default: '' },
+    endTime: { type: String, default: '' },
     type: { type: String, enum: ['live', 'offline', 'recorded'], default: 'live' },
     meetingLink: { type: String },
     meetingPlatform: { type: String, enum: ['zoom', 'meet', 'teams', 'other'] },

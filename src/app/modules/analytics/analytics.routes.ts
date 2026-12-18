@@ -1,6 +1,7 @@
 import express from 'express';
 import { AnalyticsController } from './analytics.controller';
 import { authMiddleware, authorize } from '../../middlewares/auth';
+import { ownBatch } from '../mentor/mentor.access';
 
 const router = express.Router();
 
@@ -14,7 +15,7 @@ router.get('/popular-courses', authMiddleware, authorize('admin', 'trainingManag
 router.get('/revenue-summary', authMiddleware, authorize('admin'), AnalyticsController.getRevenueSummary);
 router.get('/student-growth', authMiddleware, authorize('admin', 'trainingManager'), AnalyticsController.getStudentGrowth);
 router.get('/batch-overview', authMiddleware, authorize('admin', 'trainingManager'), AnalyticsController.getBatchOverview);
-router.get('/batch-details/:batchId', authMiddleware, authorize('admin', 'trainingManager', 'mentor'), AnalyticsController.getBatchDetails);
+router.get('/batch-details/:batchId', authMiddleware, authorize('admin', 'trainingManager', 'mentor'), ownBatch(), AnalyticsController.getBatchDetails);
 router.patch('/update-student-status', authMiddleware, authorize('admin', 'trainingManager'), AnalyticsController.updateStudentStatus);
 router.post('/add-installment', authMiddleware, authorize('admin', 'trainingManager'), AnalyticsController.addInstallment);
 router.patch('/update-payment-details', authMiddleware, authorize('admin', 'trainingManager'), AnalyticsController.updatePaymentDetails);

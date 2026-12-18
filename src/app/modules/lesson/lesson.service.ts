@@ -1,6 +1,8 @@
 import { Lesson, LessonProgress } from './lesson.model';
 import { ILesson, ILessonProgress } from './lesson.interface';
 import { CourseModule } from '../courseModule/courseModule.model';
+import { Enrollment } from '../enrollment/enrollment.model';
+import { syncCourseTotals } from './courseTotals';
 
 // ─── Lesson CRUD ─────────────────────────────────────────────
 
@@ -20,6 +22,7 @@ const createLesson = async (payload: ILesson) => {
   }
 
   const result = await Lesson.create(payload);
+  await syncCourseTotals(result.courseId);
   return result;
 };
 
@@ -45,12 +48,14 @@ const getSingleLesson = async (id: string) => {
 const updateLesson = async (id: string, payload: Partial<ILesson>) => {
   const result = await Lesson.findByIdAndUpdate(id, payload, { new: true });
   if (!result) throw new Error('Lesson not found');
+  await syncCourseTotals(result.courseId);
   return result;
 };
 
 const deleteLesson = async (id: string) => {
   const result = await Lesson.findByIdAndUpdate(id, { isDeleted: true }, { new: true });
   if (!result) throw new Error('Lesson not found');
+  await syncCourseTotals(result.courseId);
   return result;
 };
 
@@ -96,6 +101,20 @@ const updateProgress = async (payload: {
     },
     { upsert: true, new: true }
   );
+
+  // Keep the enrollment's progress in step, so "Start course" turns into "Continue learning"
+  try {
+    const totalLessons = await Lesson.countDocuments({ courseId: payload.courseId, isDeleted: false, isPublished: true });
+    const completed = await LessonProgress.countDocuments({ courseId: payload.courseId, studentId: payload.studentId, isCompleted: true });
+    let percent = totalLessons > 0 ? Math.round((completed / totalLessons) * 100) : 0;
+    if (percent === 0 && payload.watchedPercent > 0) percent = 1; // started, nothing finished yet
+    await Enrollment.updateOne(
+      { studentId: payload.studentId, courseId: payload.courseId },
+      { $set: { completionPercent: percent } }
+    );
+  } catch {
+    // progress itself is saved; the enrollment summary can catch up on the next save
+  }
   return result;
 };
 

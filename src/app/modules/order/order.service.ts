@@ -5,7 +5,7 @@ import { Course } from '../courses/course.model';
 import { Contact } from '../contact/contact.model';
 import { User } from '../user/user.model';
 import { generateUserId } from '../user/user.service';
-import { normalizeBdPhone, phoneVariants } from '../../utils/phone';
+import { normalizeBdPhone, phoneVariants, realEmail } from '../../utils/phone';
 import { Enrollment } from '../enrollment/enrollment.model';
 import { EnrollmentService } from '../enrollment/enrollment.service';
 import { SslcommerzService } from '../payment/sslcommerz.service';
@@ -197,7 +197,7 @@ const startPayment = async (opts: {
   course: CourseDoc;
   amount: number;
   returnPath: string;
-  source: 'landing' | 'course-page';
+  source: 'landing' | 'course-page' | 'checkout';
   userId?: string;
 }) => {
   const { form, course, amount } = opts;
@@ -305,7 +305,7 @@ const payFromAccount = async (userId: string, courseId: string, returnPath?: str
   const back = typeof returnPath === 'string' && /^\/[a-zA-Z0-9\-/]*$/.test(returnPath) ? returnPath : '';
   const { url, tranId } = await startPayment({
     key: `account:${user._id}`,
-    form: { name: `${user.firstName || ''} ${user.lastName || ''}`.trim(), phone: user.phoneNumber || '', email: user.email || '', location: '' },
+    form: { name: `${user.firstName || ''} ${user.lastName || ''}`.trim(), phone: user.phoneNumber || '', email: realEmail(user.email), location: '' },
     course,
     amount,
     returnPath: back,
@@ -491,6 +491,54 @@ const receipt = async (ref: string) => {
   };
 };
 
+// ─── A logged-in student opens the checkout page ───────────
+// The visit is kept under Incomplete Orders until the order is placed or paid. Same key as the
+// course page's online payment, so both tries sit on one entry.
+const checkoutStart = async (userId: string, courseId: string) => {
+  const user: any = await User.findById(userId);
+  const course = await findCourse(courseId);
+  if (!user || user.isDeleted || !course) return null;
+  if (await isEnrolled(user._id, course._id)) return null;
+  const now = new Date();
+  const key = `account:${user._id}`;
+  const lead: any = (await OrderLead.findOne({ key, status: 'incomplete' })) || new OrderLead({ key, status: 'incomplete', attempts: [] });
+  lead.set({
+    name: `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+    ...(normalizeBdPhone(user.phoneNumber) && { phone: normalizeBdPhone(user.phoneNumber) }),
+    ...(realEmail(user.email) && { email: realEmail(user.email) }),
+    courseId: String(course.id),
+    courseTitle: course.title,
+  });
+  const last = lead.attempts[lead.attempts.length - 1];
+  if (last && +now - touchOf(last) < SESSION_GAP && !last.outcome) {
+    last.seenAt = now;
+  } else {
+    lead.attempts.push({ kind: 'form', at: now, seenAt: now, source: 'checkout', courseTitle: course.title, userId: String(user._id) });
+  }
+  lead.markModified('attempts');
+  await lead.save();
+  return null;
+};
+
+// The student's order for this course is in (paid, or Send Money waiting to be checked)
+const markOrdered = async (userId: string, courseId: string, outcome: 'paid' | 'ordered') => {
+  const course = await findCourse(courseId);
+  if (!course) return;
+  const now = new Date();
+  const leads: any[] = await OrderLead.find({ key: `account:${userId}`, status: 'incomplete', courseId: String(course.id) });
+  for (const lead of leads) {
+    const last = lead.attempts[lead.attempts.length - 1];
+    if (last && !last.outcome) {
+      last.outcome = outcome;
+      last.endedAt = now;
+      lead.markModified('attempts');
+    }
+    lead.status = 'completed';
+    lead.completedAt = now;
+    await lead.save();
+  }
+};
+
 // ─── Admin: Incomplete Orders ──────────────────────────────
 const HIDDEN = '-attempts.claimed -attempts.loginCodeHash -attempts.loginCodeExpires -attempts.loginUsed -attempts.userId';
 
@@ -499,7 +547,7 @@ const list = async () => {
 
   // Online orders from before this change got an order record before payment. The ones never paid
   // were only tries, so they are shown here too (and left out of Orders).
-  const unpaid: any[] = await Enrollment.find({ 'payment.method': 'sslcommerz', 'payment.status': { $ne: 'paid' }, status: 'pending', isDeleted: false })
+  const unpaid: any[] = await Enrollment.find({ 'payment.method': { $in: ['sslcommerz', 'bkash'] }, 'payment.status': { $ne: 'paid' }, status: 'pending', isDeleted: false })
     .populate('studentId', 'firstName lastName email phoneNumber')
     .populate('courseId', 'id title')
     .lean();
@@ -534,5 +582,5 @@ const remove = async (id: string) => {
 };
 
 export const OrderService = {
-  capture, place, payOnline, payFromAccount, settle, noteAttempt, attemptOf, issueLoginCode, claimSession, receipt, list, remove,
+  capture, place, payOnline, payFromAccount, checkoutStart, markOrdered, settle, noteAttempt, attemptOf, issueLoginCode, claimSession, receipt, list, remove,
 };

@@ -18,13 +18,6 @@ export default {
     refresh_expires_in: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },
 
-  // Cloudinary
-  cloudinary: {
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-  },
-
   // SSLCommerz
   sslcommerz: {
     store_id: process.env.SSLCOMMERZ_STORE_ID,

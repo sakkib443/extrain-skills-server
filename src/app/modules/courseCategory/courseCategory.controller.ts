@@ -7,14 +7,14 @@ import { Course } from '../courses/course.model';
 // CREATE Controller → নতুন category তৈরি
 export const createCategoryController = async (req: Request, res: Response) => {
   try {
-    const category = await CategoryService.createCategoryServices(req.body);
+    const category = await CategoryService.createCategoryServices({ ...req.body, name: req.body.name.trim() });
     res.status(201).json({ 
       success: true, 
       message: "Category created successfully",
       data: category 
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.status || 500).json({ success: false, message: error.message });
   }
 };
 
@@ -44,7 +44,7 @@ export const getSingleCategoryController = async (req: Request, res: Response) =
 export const updateCategoryController = async (req: Request, res: Response) => {
   try {
     const { id } = req.params; // Number() বাদ দিন
-    const updatedCategory = await CategoryService.updateCategoryServices(id, req.body);
+    const updatedCategory = await CategoryService.updateCategoryServices(id, { ...req.body, ...(req.body.name && { name: req.body.name.trim() }) });
     
     if (!updatedCategory) {
       return res.status(404).json({ success: false, message: 'Category not found' });
@@ -56,7 +56,7 @@ export const updateCategoryController = async (req: Request, res: Response) => {
       data: updatedCategory 
     });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.status || 500).json({ success: false, message: error.message });
   }
 };
 

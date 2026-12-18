@@ -12,7 +12,6 @@ export interface ILesson {
   // Video
   videoUrl?: string;
   videoDuration?: number; // seconds
-  videoPublicId?: string; // cloudinary public id
   // Text
   textContent?: string;
   // Material files
