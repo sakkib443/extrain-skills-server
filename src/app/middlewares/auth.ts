@@ -65,6 +65,13 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
   next();
 };
 
+// For pages anyone may open that show more to a logged-in person: a missing or bad login just means a visitor
+export const optionalAuth = (req: Request, res: Response, next: NextFunction) => {
+  if (!req.headers.authorization?.startsWith('Bearer ')) return next();
+  const visitor = { status: () => visitor, json: () => next() } as unknown as Response;
+  return authMiddleware(req, visitor, next);
+};
+
 // Role-based Authorization middleware
 // Usage: authorize('admin', 'trainingManager') → only these roles + superAdmin can access
 export const authorize = (...allowedRoles: string[]) => {

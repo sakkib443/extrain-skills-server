@@ -2,7 +2,9 @@ import crypto from 'crypto';
 import express, { NextFunction, Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { authMiddleware, authorize } from '../../middlewares/auth';
+import config from '../../config';
+import { authMiddleware, authorize, optionalAuth } from '../../middlewares/auth';
+import { mayWatch } from '../lesson/access';
 
 // Everything uploaded on the website is kept on our own hosting, in the database (GridFS): the live server runs in a
 // container whose own disk is emptied on every deploy. A file comes up in small parts, so a long video on a slow line
@@ -102,6 +104,36 @@ const finish = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+// A video plays only with a pass from /api/uploads/watch, made for one person and one video and good for a few hours.
+// It is never offered as a download, never kept by the browser, and comes in small pieces, so its address alone is useless.
+const VIDEO = /\.(mp4|webm|mov)$/;
+const PASS_HOURS = 4;
+const PIECE = 4 * 1024 * 1024;
+const signPass = (key: string, until: number, who: string) =>
+  crypto.createHmac('sha256', `${config.jwt.access_secret}:video`).update(`${key}.${until}.${who}`).digest('base64url').slice(0, 32);
+const passOk = (key: string, pass: unknown) => {
+  const [until, who, sign] = String(pass || '').split('.');
+  if (!until || !who || !sign || Number(until) < Date.now() / 1000) return false;
+  const good = Buffer.from(signPass(key, Number(until), who));
+  const given = Buffer.from(sign);
+  return good.length === given.length && crypto.timingSafeEqual(good, given);
+};
+
+const watch = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const url = String(req.query.url || '');
+    const key = /^\/uploads\/([a-f0-9]{32}\.(?:mp4|webm|mov))$/.exec(url)?.[1];
+    if (!key) return refuse(res, 'This is not one of our videos');
+    const user = (req as unknown as { user?: { _id: string; role: string } }).user;
+    if (!(await mayWatch(user, url))) return res.status(403).json({ success: false, message: 'This video is for the students of its course' });
+    const until = Math.floor(Date.now() / 1000) + PASS_HOURS * 3600;
+    const who = user ? String(user._id) : 'guest';
+    return res.status(200).json({ success: true, data: { url: `${url}?t=${until}.${who}.${signPass(key, until, who)}`, until } });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 // `?download` saves the file instead of showing it. Answers ranges, so a video can be moved forward and back.
 const send = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -109,12 +141,14 @@ const send = async (req: Request, res: Response, next: NextFunction) => {
     const [file] = await files().find({ filename: key }).limit(1).toArray();
     if (!file) return res.status(404).json({ success: false, message: 'File not found' });
     const type = MIME[key.split('.').pop() || ''];
+    const video = VIDEO.test(key);
+    if (video && !passOk(key, req.query.t)) return res.status(403).json({ success: false, message: 'Open this video from its class page' });
     const name = encodeURIComponent(String(file.metadata?.name || key)).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
     res.set({
       'Content-Type': type || 'application/octet-stream',
-      'Content-Disposition': `${type && !('download' in req.query) ? 'inline' : 'attachment'}; filename*=UTF-8''${name}`,
+      'Content-Disposition': `${type && (video || !('download' in req.query)) ? 'inline' : 'attachment'}; filename*=UTF-8''${name}`,
       // A file never changes: another upload gets another address
-      'Cache-Control': `${req.baseUrl === '/uploads' ? 'public' : 'private'}, max-age=31536000, immutable`,
+      'Cache-Control': video ? 'private, no-store' : `${req.baseUrl === '/uploads' ? 'public' : 'private'}, max-age=31536000, immutable`,
       'Accept-Ranges': 'bytes',
       // The website (another address) shows these inside its own pages
       'Cross-Origin-Resource-Policy': 'cross-origin',
@@ -128,8 +162,10 @@ const send = async (req: Request, res: Response, next: NextFunction) => {
       if (range[1]) [start, end] = [Number(range[1]), range[2] ? Math.min(Number(range[2]), end) : end];
       else start = Math.max(0, file.length - Number(range[2]));
       if (start > end) return res.status(416).set('Content-Range', `bytes */${file.length}`).end();
-      res.status(206).set('Content-Range', `bytes ${start}-${end}/${file.length}`);
     }
+    // A video always comes in pieces of a few megabytes; the player asks for the next one as it plays
+    if (video) end = Math.min(end, start + PIECE - 1);
+    if (video || (range && (range[1] || range[2]))) res.status(206).set('Content-Range', `bytes ${start}-${end}/${file.length}`);
     res.set('Content-Length', String(end - start + 1));
     if (req.method === 'HEAD') return res.end();
     const stream = files().openDownloadStream(file._id, { start, end: end + 1 });
@@ -151,6 +187,7 @@ const staff = [authMiddleware, authorize('admin', 'trainingManager', 'mentor')];
 export const UploadRoutes = express.Router();
 UploadRoutes.put('/:id/:part', ...staff, express.raw({ type: () => true, limit: `${PART_MB}mb` }), savePart);
 UploadRoutes.post('/:id/finish', ...staff, finish);
+UploadRoutes.get('/watch', optionalAuth, watch);
 
 export const FileRoutes = express.Router();
 FileRoutes.get('/:key', send);

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { LessonService } from './lesson.service';
+import { lessonsFor } from './access';
 
 const createLesson = async (req: Request, res: Response) => {
   try {
@@ -13,7 +14,7 @@ const createLesson = async (req: Request, res: Response) => {
 const getLessonsByModule = async (req: Request, res: Response) => {
   try {
     const result = await LessonService.getLessonsByModule(req.params.moduleId);
-    res.status(200).json({ success: true, data: result });
+    res.status(200).json({ success: true, data: await lessonsFor((req as any).user, result) });
   } catch (error: any) {
     res.status(400).json({ success: false, message: error.message });
   }
@@ -22,7 +23,7 @@ const getLessonsByModule = async (req: Request, res: Response) => {
 const getLessonsByCourse = async (req: Request, res: Response) => {
   try {
     const result = await LessonService.getLessonsByCourse(req.params.courseId);
-    res.status(200).json({ success: true, data: result });
+    res.status(200).json({ success: true, data: await lessonsFor((req as any).user, result) });
   } catch (error: any) {
     res.status(400).json({ success: false, message: error.message });
   }
@@ -31,7 +32,8 @@ const getLessonsByCourse = async (req: Request, res: Response) => {
 const getSingleLesson = async (req: Request, res: Response) => {
   try {
     const result = await LessonService.getSingleLesson(req.params.id);
-    res.status(200).json({ success: true, data: result });
+    const [lesson] = await lessonsFor((req as any).user, [result]);
+    res.status(200).json({ success: true, data: lesson });
   } catch (error: any) {
     res.status(404).json({ success: false, message: error.message });
   }

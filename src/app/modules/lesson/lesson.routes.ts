@@ -1,14 +1,14 @@
 import express from 'express';
 import { LessonController } from './lesson.controller';
-import { authMiddleware, authorize } from '../../middlewares/auth';
+import { authMiddleware, authorize, optionalAuth } from '../../middlewares/auth';
 import { OwnCourse } from '../mentor/mentor.access';
 
 const router = express.Router();
 
-// ── Public: Get lessons (limited info for non-enrolled) ─────
-router.get('/module/:moduleId', LessonController.getLessonsByModule);
-router.get('/course/:courseId', LessonController.getLessonsByCourse);
-router.get('/:id', LessonController.getSingleLesson);
+// ── Public: Get lessons (video, text and files only for enrolled students, staff and free lessons) ─────
+router.get('/module/:moduleId', optionalAuth, LessonController.getLessonsByModule);
+router.get('/course/:courseId', optionalAuth, LessonController.getLessonsByCourse);
+router.get('/:id', optionalAuth, LessonController.getSingleLesson);
 
 // ── Admin/Mentor: Lesson CRUD ───────────────────────────────
 router.post(
