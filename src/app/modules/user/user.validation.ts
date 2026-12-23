@@ -15,13 +15,10 @@ export const signupValidationSchema = z.object({
   }).refine(body => body.email || body.phoneNumber, { message: "An email or a phone number is required" }),
 });
 
+// Only the token Google gave the website: the server asks Google who the person is
 export const googleLoginValidationSchema = z.object({
   body: z.object({
-    firstName: z.string().min(1),
-    lastName: z.string().optional().default(''),
-    email: z.string().email(),
-    image: z.string().optional(),
-    googleId: z.string().min(1),
+    accessToken: z.string().min(10).max(4096),
   }),
 });
 

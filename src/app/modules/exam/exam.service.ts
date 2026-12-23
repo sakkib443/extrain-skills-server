@@ -1,4 +1,5 @@
 import { Exam, Question, ExamSubmission } from './exam.model';
+import { canSeeCourse } from '../lesson/access';
 
 // ─── Helper: Calculate Grade ────────────────────────────────
 const calcGrade = (pct: number): string => {
@@ -63,8 +64,9 @@ const reorderQuestions = async (examId: string, questionIds: string[]) => {
 
 const startExam = async (examId: string, studentId: string) => {
   const exam = await Exam.findById(examId);
-  if (!exam) throw new Error('Exam not found');
+  if (!exam || exam.isDeleted) throw new Error('Exam not found');
   if (!exam.isPublished) throw new Error('Exam not published');
+  if (!(await canSeeCourse({ _id: studentId, role: 'student' }, exam.courseId))) throw new Error('This exam is for the students of its course');
 
   // Check attempt limit
   const attempts = await ExamSubmission.countDocuments({ examId, studentId, isDeleted: false });
@@ -83,10 +85,19 @@ const startExam = async (examId: string, studentId: string) => {
   return submission;
 };
 
-const submitExam = async (submissionId: string, answers: { questionId: string; selectedOption?: number; writtenAnswer?: string }[]) => {
+const submitExam = async (submissionId: string, sent: { questionId: string; selectedOption?: number; writtenAnswer?: string }[], studentId: string) => {
   const submission = await ExamSubmission.findById(submissionId);
-  if (!submission) throw new Error('Submission not found');
+  // Only the student's own attempt
+  if (!submission || String(submission.studentId) !== String(studentId)) throw new Error('Submission not found');
   if (submission.status !== 'in_progress') throw new Error('Already submitted');
+  // One answer per question: the same right answer sent many times counts once
+  const seen = new Set<string>();
+  const answers = (Array.isArray(sent) ? sent : []).filter((ans) => {
+    const id = String(ans?.questionId || '');
+    if (!id || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  }).map((ans) => ({ questionId: String(ans.questionId), selectedOption: Number.isInteger(ans.selectedOption) ? ans.selectedOption : undefined, writtenAnswer: typeof ans.writtenAnswer === 'string' ? ans.writtenAnswer.slice(0, 20000) : undefined }));
 
   const questions = await Question.find({ examId: submission.examId, isDeleted: false });
   let obtained = 0;
@@ -94,7 +105,7 @@ const submitExam = async (submissionId: string, answers: { questionId: string; s
 
   const gradedAnswers = answers.map(ans => {
     const question = questions.find(q => q._id.toString() === ans.questionId);
-    if (!question) return { ...ans, marks: 0, isCorrect: false };
+    if (!question) return { questionId: ans.questionId, marks: 0, isCorrect: false };
 
     if (question.questionType === 'mcq' && question.options) {
       const correct = question.options.findIndex((o: any) => o.isCorrect);

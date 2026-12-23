@@ -7,7 +7,8 @@ const router = express.Router();
 // Student routes
 router.get('/my', authMiddleware, InstallmentController.getMyInstallments);
 router.get('/enrollment/:enrollmentId', authMiddleware, InstallmentController.getByEnrollment);
-router.post('/:id/pay', authMiddleware, InstallmentController.pay);
+// Marking an installment paid is the office's work: a student could otherwise mark it paid and get the course for free
+router.post('/:id/pay', authMiddleware, authorize('admin', 'trainingManager'), InstallmentController.pay);
 
 // Admin routes
 router.post('/create-plan', authMiddleware, authorize('admin', 'trainingManager'), InstallmentController.createPlan);

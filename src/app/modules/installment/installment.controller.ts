@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Request, Response } from 'express';
+import { isStaff } from '../lesson/access';
 import { InstallmentService } from './installment.service';
 
 // ─── Create Installment Plan ──────────────────────────────
@@ -33,7 +34,9 @@ const getMyInstallments = async (req: Request, res: Response) => {
 // ─── Get Installments by Enrollment ──────────────────────
 const getByEnrollment = async (req: Request, res: Response) => {
   try {
+    const user = (req as any).user;
     const result = await InstallmentService.getByEnrollment(req.params.enrollmentId);
+    if (!isStaff(user) && result.some((i: any) => String(i.studentId) !== String(user._id))) return res.status(403).json({ success: false, message: 'Not your installments' });
     res.status(200).json({ success: true, data: result });
   } catch (error: any) {
     res.status(400).json({ success: false, message: error.message });

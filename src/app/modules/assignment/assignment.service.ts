@@ -1,4 +1,5 @@
 import { Assignment, AssignmentSubmission } from './assignment.model';
+import { canSeeCourse } from '../lesson/access';
 
 // ═══ ASSIGNMENT CRUD ════════════════════════════════════════
 
@@ -23,7 +24,8 @@ const remove = async (id: string) => Assignment.findByIdAndUpdate(id, { isDelete
 const submit = async (payload: { assignmentId: string; studentId: string; text?: string; fileUrl?: string; fileName?: string }) => {
   // Check deadline
   const assignment = await Assignment.findById(payload.assignmentId);
-  if (!assignment) throw new Error('Assignment not found');
+  if (!assignment || assignment.isDeleted || !assignment.isPublished) throw new Error('Assignment not found');
+  if (!(await canSeeCourse({ _id: payload.studentId, role: 'student' }, assignment.courseId))) throw new Error('This assignment is for the students of its course');
   if (new Date() > new Date(assignment.deadline)) throw new Error('Deadline passed');
 
   // Check existing
@@ -39,7 +41,9 @@ const submit = async (payload: { assignmentId: string; studentId: string; text?:
     return existing.save();
   }
 
-  return AssignmentSubmission.create({ ...payload, submittedAt: new Date() });
+  // Only what a student writes: marks, grade and feedback are the mentor's
+  const { assignmentId, studentId, text, fileUrl, fileName } = payload;
+  return AssignmentSubmission.create({ assignmentId, studentId, text, fileUrl, fileName, submittedAt: new Date() });
 };
 
 // ═══ GET SUBMISSIONS ════════════════════════════════════════

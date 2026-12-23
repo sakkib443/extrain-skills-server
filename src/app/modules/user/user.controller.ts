@@ -20,7 +20,7 @@ export const createUserController = async (req: Request, res: Response) => {
 
 export const googleLoginController = async (req: Request, res: Response) => {
   try {
-    const result = await UserService.googleLoginServices(req.body);
+    const result = await UserService.googleLoginServices(req.body?.accessToken);
     res.status(200).json({
       success: true,
       message: 'Google login successful!',

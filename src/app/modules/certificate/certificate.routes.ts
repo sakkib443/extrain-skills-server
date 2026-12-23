@@ -6,7 +6,8 @@ const router = express.Router();
 
 // Public: Verify certificate (NO auth needed)
 router.get('/verify/:certId', CertificateController.verify);
-router.get('/search', CertificateController.search);
+// Lists certificates by name: the office only, so nobody can list every certified student
+router.get('/search', authMiddleware, authorize('admin', 'trainingManager'), CertificateController.search);
 
 // Student: My certificates
 router.get('/my', authMiddleware, CertificateController.myCertificates);

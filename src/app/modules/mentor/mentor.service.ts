@@ -15,17 +15,17 @@ const createMentorServices = async (payload: Partial<TMentor>) => Mentor.create(
 
 // READ ALL
 const getAllMentorsServices = async () => {
-  return await Mentor.find().populate('userId', 'email role status').sort({ _id: 1 });
+  return await Mentor.find().sort({ _id: 1 });
 };
 
 // READ SINGLE
 const getSingleMentorServices = async (id: string): Promise<TMentor | null> => {
   const mongoose = await import('mongoose');
   if (mongoose.default.Types.ObjectId.isValid(id) && id.length === 24) {
-    const result = await Mentor.findById(id).populate('userId', 'email role status');
+    const result = await Mentor.findById(id);
     if (result) return result as unknown as TMentor;
   }
-  return await Mentor.findOne({ id }).populate('userId', 'email role status');
+  return (await Mentor.findOne({ id })) as unknown as TMentor | null;
 };
 
 // UPDATE

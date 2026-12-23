@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { LessonService } from './lesson.service';
-import { lessonsFor } from './access';
+import { isStaff, lessonsFor } from './access';
 
 const createLesson = async (req: Request, res: Response) => {
   try {
@@ -100,6 +100,8 @@ const updateProgress = async (req: Request, res: Response) => {
 
 const getStudentProgress = async (req: Request, res: Response) => {
   try {
+    const user = (req as any).user;
+    if (String(user._id) !== req.params.studentId && !isStaff(user)) return res.status(403).json({ success: false, message: 'Not your progress' });
     const result = await LessonService.getStudentProgress(req.params.courseId, req.params.studentId);
     res.status(200).json({ success: true, data: result });
   } catch (error: any) {

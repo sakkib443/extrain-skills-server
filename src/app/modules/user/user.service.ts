@@ -94,19 +94,38 @@ const createUserServices = async (payload: IUser): Promise<CreateUserResponse> =
   return { user: newUser, token };
 };
 
+// The website's Google sign-in (a public id, the same one the website uses)
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '869548383090-lg0li92ib9vtjkd07flqa6lahunqfuqo.apps.googleusercontent.com';
+
+// Who the person is, asked from Google itself with the token Google gave the website. Nothing the browser
+// says about the person is believed: before, anyone could send an email address and be logged in as that account.
+const askGoogle = async (accessToken: unknown) => {
+  if (typeof accessToken !== 'string' || !accessToken) throw new Error('Google sign in failed. Try again.');
+  const info = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // The token must have been given to this website, not to some other app
+  if (!info || (info.aud !== GOOGLE_CLIENT_ID && info.azp !== GOOGLE_CLIENT_ID)) throw new Error('Google sign in failed. Try again.');
+  const person = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${accessToken}` } })
+    .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!person?.sub || !person.email || person.email_verified === false || person.sub !== info.sub) throw new Error('Google sign in failed. Try again.');
+  return {
+    firstName: String(person.given_name || person.name || 'User'),
+    lastName: String(person.family_name || ''),
+    email: String(person.email).toLowerCase(),
+    image: String(person.picture || ''),
+    googleId: String(person.sub),
+  };
+};
+
 // Google Login/Register
-const googleLoginServices = async (payload: {
-  firstName: string;
-  lastName?: string;
-  email: string;
-  image?: string;
-  googleId: string;
-}): Promise<CreateUserResponse> => {
+const googleLoginServices = async (accessToken: unknown): Promise<CreateUserResponse> => {
+  const payload = await askGoogle(accessToken);
   // Check if user already exists
   let user = await User.findOne({ email: payload.email, isDeleted: false });
   let isNewUser = false;
 
   if (user) {
+    // An account already tied to another Google account is not opened by this one
+    if (user.googleId && user.googleId !== payload.googleId) throw new Error('This email is linked to another Google account.');
     // Update google info if needed
     if (!user.googleId) {
       user.googleId = payload.googleId;

@@ -86,12 +86,13 @@ const revoke = async (certId: string) => {
 
 // ─── Search ─────────────────────────────────────────────────
 const searchCertificates = async (query: { studentId?: string; studentName?: string; courseName?: string }) => {
+    const plain = (text: string) => String(text).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const conditions: any[] = [];
-    if (query.studentId) conditions.push({ studentId: { $regex: query.studentId, $options: 'i' } });
-    if (query.studentName) conditions.push({ studentName: { $regex: query.studentName, $options: 'i' } });
-    if (query.courseName) conditions.push({ courseName: { $regex: query.courseName, $options: 'i' } });
+    if (query.studentId) conditions.push({ studentId: { $regex: plain(query.studentId), $options: 'i' } });
+    if (query.studentName) conditions.push({ studentName: { $regex: plain(query.studentName), $options: 'i' } });
+    if (query.courseName) conditions.push({ courseName: { $regex: plain(query.courseName), $options: 'i' } });
     if (conditions.length === 0) return [];
-    return Certificate.find({ $or: conditions, isDeleted: false, status: 'active' });
+    return Certificate.find({ $or: conditions, isDeleted: false, status: 'active' }).limit(100);
 };
 
 // ─── Get by ID (public verify) ──────────────────────────────
