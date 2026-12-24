@@ -16,6 +16,7 @@ export interface IOrderAttempt {
   courseRef?: string; // the course's _id
   courseTitle?: string;
   returnPath?: string;
+  coupon?: string; // the coupon code used, if any
   // Filled in once the money is in
   userId?: string;
   enrollmentId?: string;
@@ -55,6 +56,7 @@ const attemptSchema = new Schema<IOrderAttempt>(
     courseRef: { type: String },
     courseTitle: { type: String },
     returnPath: { type: String },
+    coupon: { type: String },
     userId: { type: String },
     enrollmentId: { type: String },
     accountCreated: { type: Boolean },

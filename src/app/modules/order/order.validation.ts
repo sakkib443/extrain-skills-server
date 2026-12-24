@@ -22,6 +22,7 @@ const orderBody = z.object({
   email: z.string().trim().email().max(120),
   location: z.string().trim().min(1).max(200),
   courseId: z.string().trim().min(1).max(40),
+  coupon: text(40),
 });
 
 export const placeValidationSchema = z.object({ body: orderBody });

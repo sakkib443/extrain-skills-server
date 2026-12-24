@@ -11,6 +11,7 @@ import { EnrollmentService } from '../enrollment/enrollment.service';
 import { SslcommerzService } from '../payment/sslcommerz.service';
 import { coursePriceOf } from '../payment/coursePrice';
 import { AuthService } from '../auth/auth.service';
+import { countCoupon, priceWithCoupon } from '../coupon/coupon';
 
 // How an order comes about:
 //  - Typing the form saves it under Incomplete Orders (a "form" attempt).
@@ -26,7 +27,7 @@ const LOGIN_CODE_LIFE = 30 * 60 * 1000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const sha256 = (value: string) => crypto.createHash('sha256').update(value).digest('hex');
 
-type OrderForm = { key?: string; name?: string; phone?: string; email?: string; location?: string; courseId?: string };
+type OrderForm = { key?: string; name?: string; phone?: string; email?: string; location?: string; courseId?: string; coupon?: string };
 type PayForm = Required<OrderForm> & { amount: number; returnPath?: string };
 
 const fail = (status: number, message: string, extra: Record<string, unknown> = {}) =>
@@ -35,7 +36,7 @@ const fail = (status: number, message: string, extra: Record<string, unknown> = 
 const findCourse = async (courseId?: string) => {
   if (!courseId) return null;
   const query = /^\d+$/.test(courseId) ? { id: Number(courseId) } : { _id: courseId };
-  return Course.findOne(query).select('id title fee offerPrice').lean().catch(() => null);
+  return Course.findOne(query).select('_id id title fee offerPrice').lean().catch(() => null);
 };
 type CourseDoc = NonNullable<Awaited<ReturnType<typeof findCourse>>>;
 
@@ -150,7 +151,7 @@ const place = async (form: Required<OrderForm>) => {
   const course = await checkForm(form);
   const phone = normalizeBdPhone(form.phone);
   const email = form.email.trim();
-  const amount = coursePriceOf(course);
+  const { amount, coupon, discount } = await priceWithCoupon(course, form.coupon);
 
   const known = await findAccount(phone, email);
   if (known && (await isEnrolled(known._id, course._id))) throw fail(409, 'You are already enrolled in this course', { code: 'enrolled' });
@@ -161,15 +162,16 @@ const place = async (form: Required<OrderForm>) => {
   await openOrder({
     studentId: userId,
     courseId: String(course._id),
-    payment: { amount, method: 'manual', gatewayData: { location: form.location.trim() } },
+    payment: { amount, method: 'manual', gatewayData: { location: form.location.trim(), ...(coupon && { coupon }) } },
   });
 
   await Contact.create({
     name: form.name,
     email,
     subject: `Course order: ${course.title}`,
-    message: `Phone: ${phone}\nLocation: ${form.location}\nCourse: ${course.title}\nPrice: ৳${amount}\nPayment: Send Money (manual), to be checked`,
+    message: `Phone: ${phone}\nLocation: ${form.location}\nCourse: ${course.title}\nPrice: ৳${amount}${coupon ? ` (coupon ${coupon}, ৳${discount} off)` : ''}\nPayment: Send Money (manual), to be checked`,
   });
+  await countCoupon(coupon);
 
   // The checkout is finished
   const now = new Date();
@@ -196,6 +198,7 @@ const startPayment = async (opts: {
   form: { name: string; phone: string; email: string; location: string };
   course: CourseDoc;
   amount: number;
+  coupon?: string;
   returnPath: string;
   source: 'landing' | 'course-page' | 'checkout';
   userId?: string;
@@ -244,6 +247,7 @@ const startPayment = async (opts: {
     courseRef: String(course._id),
     courseTitle: course.title,
     returnPath: opts.returnPath,
+    ...(opts.coupon && { coupon: opts.coupon }),
     ...(opts.userId && { userId: opts.userId }),
     ...(refusal && {
       outcome: 'failed' as const,
@@ -273,7 +277,8 @@ const payOnline = async (form: PayForm) => {
 
   // The price comes from the database, worked out exactly like the price on the page. If it changed
   // while the page was open, the buyer is told the new price instead of being charged a different one.
-  const amount = coursePriceOf(course);
+  // A coupon, typed in or put on by itself, comes off that price here too
+  const { amount, coupon } = await priceWithCoupon(course, form.coupon);
   if (!amount) throw fail(400, 'This course has no price to pay');
   if (form.amount !== amount) throw fail(409, 'The price of this course has changed', { code: 'price', data: { amount } });
 
@@ -286,6 +291,7 @@ const payOnline = async (form: PayForm) => {
     form,
     course,
     amount,
+    coupon,
     returnPath: form.returnPath || '',
     source: 'landing',
   });
@@ -392,12 +398,13 @@ const settle = async (tranId: string, valId: string, paidAmount?: number, detail
       }
     );
     await closeOthers(lead, now);
+    await countCoupon(attempt.coupon);
 
     await Contact.create({
       name: lead.name || 'Student',
       email: lead.email || 'no-email@extrainskills.com',
       subject: paidTwice ? `Paid twice, refund needed: ${attempt.courseTitle}` : `Course order: ${attempt.courseTitle}`,
-      message: `Phone: ${phone || '—'}\nLocation: ${lead.location || '—'}\nCourse: ${attempt.courseTitle}\nPaid: ৳${paidAmount ?? attempt.amount} online (SSLCommerz)\nSSLCommerz order ID: ${tranId}\nValidation ID: ${valId}${paidTwice ? '\nThis student already had the course. Refund this payment.' : ''}`,
+      message: `Phone: ${phone || '—'}\nLocation: ${lead.location || '—'}\nCourse: ${attempt.courseTitle}\nPaid: ৳${paidAmount ?? attempt.amount} online (SSLCommerz)${attempt.coupon ? `\nCoupon: ${attempt.coupon}` : ''}\nSSLCommerz order ID: ${tranId}\nValidation ID: ${valId}${paidTwice ? '\nThis student already had the course. Refund this payment.' : ''}`,
     });
 
     return order;

@@ -30,6 +30,7 @@ import { AssignmentRoutes } from './app/modules/assignment/assignment.routes';
 import { AnalyticsRoutes } from './app/modules/analytics/analytics.routes';
 import { NotificationRoutes } from './app/modules/notification/notification.routes';
 import { OrderRoutes } from './app/modules/order/order.routes';
+import { CouponRoutes } from './app/modules/coupon/coupon';
 import { FileRoutes, UploadRoutes } from './app/modules/upload/upload';
 import { PageViewRoutes } from './app/modules/pageView/pageView.routes';
 import { ChatbotRoutes } from './app/modules/chatbot/chatbot.routes';
@@ -135,6 +136,7 @@ app.use('/api/analytics', AnalyticsRoutes);
 app.use('/api/notifications', NotificationRoutes);
 app.use('/api/chatbot', ChatbotRoutes);
 app.use('/api/orders', OrderRoutes);
+app.use('/api/coupons', CouponRoutes);
 app.use('/api/views', PageViewRoutes);
 app.use('/api/uploads', UploadRoutes);
 
